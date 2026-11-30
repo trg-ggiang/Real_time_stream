@@ -59,6 +59,7 @@ export function DiscoveryApp({
   useDiscoveryMotion(main, `${location.pathname}${location.search}`);
   const accountMenu = useRef<HTMLDetailsElement>(null);
   const notifications = useRef<HTMLDetailsElement>(null);
+  const [notificationRefresh, setNotificationRefresh] = useState(0);
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -195,7 +196,7 @@ export function DiscoveryApp({
           </nav>
           <div className="dc-account">
             {viewer && (
-              <HeadNotifications key={accessToken || "guest"} token={accessToken} panelRef={notifications} />
+              <HeadNotifications key={accessToken || "guest"} token={accessToken} panelRef={notifications} refreshVersion={notificationRefresh} />
             )}
             {viewer ? (
               <details ref={accountMenu}>
@@ -250,7 +251,7 @@ export function DiscoveryApp({
         <Routes>
           <Route path="/" element={<DiscoveryHome />} />
           <Route path="/help" element={<HelpPage signedIn={!!viewer} />} />
-          <Route path="/report-issue" element={<ReportIssuePage token={accessToken} displayName={viewer?.displayName} />} />
+          <Route path="/report-issue" element={<ReportIssuePage token={accessToken} displayName={viewer?.displayName} onReportSent={() => setNotificationRefresh(version => version + 1)} />} />
           <Route path="/help/reports" element={<MyReportsPage token={accessToken} />} />
           <Route path="/help/reports/:id" element={<MyReportsPage token={accessToken} />} />
           <Route path="/recruitments" element={<RecruitmentPublicList />} />

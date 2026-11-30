@@ -6,7 +6,8 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rts-support-test-')), data =
 const exe = name => path.join(bin, name + '.exe');
 try {
   execFileSync(exe('initdb'), ['-D', data, '-U', 'postgres', '-A', 'trust', '-E', 'UTF8', '--locale=C', '--no-instructions'], { windowsHide: true, stdio: 'pipe', timeout: 30000 });
-  for (const file of ['fixtures/support-schema.sql', '../../supabase/migrations/202611250001_support_reports.sql', 'fixtures/support-assertions.sql']) {
+  for (const file of ['fixtures/support-schema.sql', '../../supabase/migrations/202611250001_support_reports.sql', 'fixtures/support-assertions.sql',
+    '../../supabase/migrations/202611300001_support_report_receipts.sql', 'fixtures/support-receipt-assertions.sql']) {
     const sql = fs.readFileSync(path.join(__dirname, file), 'utf8').replace(/\r/g, '');
     const result = spawnSync(exe('postgres'), ['--single', '-D', data, '-j', '-c', 'log_min_messages=error', 'postgres'], {
       input: sql + '\n;\n\n', encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 4 * 1024 * 1024,

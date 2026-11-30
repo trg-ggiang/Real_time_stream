@@ -63,11 +63,11 @@
 .sp-form-heading { display: flex; gap: 13px; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--sp-line); }
 .dc-app .sp-form-heading h2 { font-size: 21px; letter-spacing: -.03em; }
 .sp-form-heading p { font-size: 11px; color: var(--sp-muted); margin-top: 4px; }
-.sp-form fieldset, .sp-admin-editor fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sp-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .sp-form fieldset > label, .sp-form .sp-field-label { display: block; font-size: 12px; font-weight: 500; margin: 23px 0 8px; }
 .sp-optional { color: var(--sp-muted); font-weight: 400; font-size: 10px; margin-left: 6px; }
 .dc-app .sp-form :is(input:not([type=radio]), select, textarea) { display: block; width: 100%; min-width: 0; padding: 12px 13px; background: white; border: 1px solid #cad6e6; border-radius: 7px; color: var(--sp-ink); font: 12px/1.8 'Be Vietnam Pro', sans-serif; box-shadow: none; }
-.sp-form textarea, .sp-admin-editor textarea { resize: vertical; min-height: 100px; }
+.sp-form textarea { resize: vertical; min-height: 100px; }
 .sp-form :is(input, textarea)::placeholder { color: #718098; opacity: 1; }
 .sp-field-hint { display: flex; justify-content: space-between; align-items: start; gap: 16px; color: var(--sp-muted); font-size: 10px; line-height: 1.8; margin-top: 7px !important; }
 .sp-field-hint > :last-child { flex-shrink: 0; }
@@ -105,15 +105,7 @@
 .sp-receipt-code strong { font-size: 21px; letter-spacing: .05em; }
 .sp-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 .dc-app .sp-actions button { font-size: 12px; border-radius: 8px; padding: 12px 18px; }
-.sp-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid transparent; border-radius: 20px; font-size: 10px; font-weight: 500; line-height: 1.7; white-space: nowrap; width: fit-content; }
-.sp-status > span { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.sp-status--new { background: #eaf1ff; color: #285aab; border-color: #d5e1f8; }
-.sp-status--in_progress { background: #fff5df; color: #87600e; border-color: #f0dfb9; }
-.sp-status--resolved { background: #eaf6ee; color: #226f4b; border-color: #c5e7d2; }
-.sp-status--rejected { background: #fceeee; color: #9c4141; border-color: #efd1d1; }
-.sp-list-toolbar { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 20px; }
-.sp-list-toolbar label { font-size: 11px; font-weight: 500; }
-.dc-app .sp-list-toolbar select { display: block; margin-top: 7px; padding: 10px 35px 10px 12px; border-radius: 7px; font-size: 12px; }
+.sp-list-toolbar { display: flex; justify-content: flex-end; margin-bottom: 20px; }
 .dc-app .sp-list-toolbar button { border-radius: 7px; font-size: 12px; }
 .sp-my-reports { display: grid; gap: 14px; }
 .dc-app a.sp-report-row { display: flex; justify-content: space-between; align-items: center; gap: 25px; padding: 23px 26px; text-decoration: none; }
@@ -135,7 +127,6 @@
 .sp-report-content section > p { font-size: 12px; line-height: 1.9; }
 .sp-prewrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .sp-path { background: var(--sp-soft); padding: 9px 12px; border-radius: 6px; overflow-wrap: anywhere; }
-.sp-response { padding: 22px; background: var(--sp-soft); border-radius: 9px; }
 .sp-empty { display: grid; justify-items: center; gap: 13px; text-align: center; padding: 40px 24px; color: var(--sp-muted); }
 .dc-app .sp-empty h2 { font-size: 22px; }
 .dc-app .sp-empty h3 { font-size: 17px; }
@@ -146,7 +137,7 @@
 .sp-login > p { font-size: 13px; color: var(--sp-muted); }
 .sp-login > a:last-child { display: inline-flex; align-items: center; font-size: 12px; color: var(--sp-blue); gap: 6px; }
 .ad-support .sp-eyebrow { margin-bottom: 6px; }
-.ad-support .sp-admin-filters { grid-template-columns: minmax(180px, 1fr) 180px 200px auto; }
+.ad-support .sp-admin-filters { grid-template-columns: minmax(180px, 1fr) 200px auto; }
 .ad-support .sp-admin-summary { display: flex; justify-content: space-between; gap: 15px; color: var(--sp-muted); font-size: 11px; padding: 17px 0; }
 .ad-support .sp-admin-table { min-width: 790px; }
 .ad-support .sp-admin-table td:first-child { max-width: 330px; }
@@ -155,27 +146,18 @@
 .ad-support .sp-admin-table small { color: var(--sp-muted); font-size: 10px; }
 .ad-app .sp-admin-detail-link { display: inline-flex; padding: 8px 11px; background: var(--ad-accent-soft); border: 1px solid var(--ad-line); border-radius: 7px; color: var(--ad-accent); font-size: 11px; white-space: nowrap; }
 .sp-admin-state { padding: 28px 0; color: var(--sp-muted); }
-.sp-admin-detail-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); align-items: start; gap: 22px; }
 .sp-reporter { display: flex; align-items: center; gap: 11px; padding-bottom: 20px; margin-bottom: 22px; border-bottom: 1px solid var(--sp-line); }
 .sp-reporter strong { display: block; font-weight: 500; font-size: 12px; }
 .sp-reporter span:not(.ad-avatar) { display: block; font-size: 11px; color: var(--sp-muted); }
 .ad-support .sp-report-content h2 { font-size: 21px; line-height: 1.5; margin: 12px 0 8px; }
 .ad-support .sp-report-content h3 { font-size: 12px; margin-bottom: 8px; }
 .ad-support .sp-report-content section > p { font-size: 12px; }
-.ad-app .sp-admin-editor { position: sticky; top: 24px; }
-.sp-admin-editor label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 7px; }
-.ad-app .sp-admin-editor :is(select, textarea) { width: 100%; min-width: 0; display: block; padding: 11px 12px; margin-bottom: 19px; border-radius: 7px; font-size: 12px; }
-.ad-app .sp-admin-editor textarea { margin-bottom: 0; }
-.sp-admin-editor > button { margin-top: 22px; width: 100%; }
-.sp-admin-success { display: flex; align-items: center; gap: 9px; background: var(--sp-soft); border: 1px solid var(--sp-line); color: var(--sp-blue); border-radius: 9px; padding: 14px 18px; margin-bottom: 22px !important; font-size: 12px; }
 .ad-app[data-theme=dark] .sp-error { background: #39272b; border-color: #795058; color: #f1b5bf; }
 @media (max-width: 1000px) {
   .sp-help-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 28px; }
   .sp-report-grid { grid-template-columns: minmax(0, 1fr) 250px; gap: 20px; }
   .sp-priorities { grid-template-columns: 1fr; }
   .ad-support .sp-admin-filters { grid-template-columns: 1fr 1fr; }
-  .sp-admin-detail-grid { grid-template-columns: 1fr; }
-  .ad-app .sp-admin-editor { position: static; }
 }
 @media (max-width: 760px) {
   .dc-app .sp-container { width: calc(100% - 36px); padding-block: 22px 42px; }

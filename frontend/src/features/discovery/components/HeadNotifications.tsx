@@ -6,13 +6,14 @@ import "./head-notifications.css";
 import { sanitizeReturnTo } from '../../auth/redirect';
 export function notificationTarget(data:{club_id?:string;href?:string}){
  const href=sanitizeReturnTo(data?.href);
+ if (href && /^\/help\/reports\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(href)) return href;
  return href&&/^\/(?:workspace\/|me\/recruitment-applications(?:\/|$)|(?:posts|activities|recruitments)\/[^/?#]+(?:[?#].*)?$)/.test(href)?href:data?.club_id?`/workspace/${encodeURIComponent(data.club_id)}`:'/me/recruitment-applications';
 }
 interface Inbox {
   items: { notification_id: string; title: string; body: string; created_at: string; data: { club_id?: string;href?:string } }[];
   unread_count: number; read_through: string;
 }
-export function HeadNotifications({ token, panelRef }: { token?: string; panelRef: RefObject<HTMLDetailsElement | null> }) {
+export function HeadNotifications({ token, panelRef, refreshVersion }: { token?: string; panelRef: RefObject<HTMLDetailsElement | null>; refreshVersion?: number }) {
   const [inbox, setInbox] = useState<Inbox>(), [error, setError] = useState(""), [open, setOpen] = useState(false), [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!token) return;
@@ -21,7 +22,7 @@ export function HeadNotifications({ token, panelRef }: { token?: string; panelRe
       if (!abort.signal.aborted) { setInbox(data); setError(""); }
     }).catch(cause => { if (!abort.signal.aborted) setError(cause.message); });
     return () => abort.abort();
-  }, [token, attempt]);
+  }, [token, attempt, refreshVersion]);
   useEffect(() => {
     if (!token) return;
     const refresh = () => setAttempt(n => n + 1);

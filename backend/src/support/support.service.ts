@@ -1,10 +1,10 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { SupabaseService } from '../supabase/supabase.service';
 import { User } from '../users/entities/user.entity';
-import { CreateSupportReport, SupportReportQuery, UpdateSupportReport } from './support.dto';
+import { CreateSupportReport, SupportReportQuery } from './support.dto';
 
-const fields = 'report_id,category,title,description,steps,page_path,priority,status,admin_response,created_at,updated_at,resolved_at';
-const summaryFields = 'report_id,category,title,priority,status,created_at,updated_at';
+const summaryFields = 'report_id,category,title,priority,created_at';
+const fields = `${summaryFields},description,steps,page_path`;
 const reporter = ',reporter:users!support_reports_reporter_id_fkey(user_id,display_name,email)';
 
 @Injectable()
@@ -12,7 +12,7 @@ export class SupportService {
   constructor(private readonly supabase: SupabaseService) {}
   private get db() { return this.supabase.client; }
   private requireAdmin(user: User) {
-    if (user.role !== 'admin') throw new ForbiddenException('Chỉ quản trị viên được xử lý báo cáo sự cố.');
+    if (user.role !== 'admin') throw new ForbiddenException('Chỉ quản trị viên được xem báo cáo sự cố của người dùng.');
   }
   private check(error: { code?: string } | null) {
     if (!error) return;
@@ -42,7 +42,6 @@ export class SupportService {
     if (admin) this.requireAdmin(user);
     const query = this.db.from('support_reports').select(summaryFields + (admin ? reporter : ''), { count: 'exact' });
     if (!admin) query.eq('reporter_id', user.userId);
-    if (input.status !== 'all') query.eq('status', input.status);
     if (input.category !== 'all') query.eq('category', input.category);
     const search = input.q.replace(/[\\%_]/g, ' ').replace(/\s+/g, ' ').trim();
     if (search) query.ilike('title', `%${search}%`);
@@ -63,16 +62,4 @@ export class SupportService {
     return { item: result.data };
   }
 
-  async update(user: User, id: string, input: UpdateSupportReport) {
-    this.requireAdmin(user);
-    if (['resolved', 'rejected'].includes(input.status) && input.admin_response.trim().length < 10)
-      throw new BadRequestException('Hãy nhập phản hồi ít nhất 10 ký tự trước khi đóng báo cáo.');
-    const result = await this.db.from('support_reports').update({ status: input.status, priority: input.priority,
-      admin_response: input.admin_response, processed_by: user.userId,
-      resolved_at: ['resolved', 'rejected'].includes(input.status) ? new Date().toISOString() : null })
-      .eq('report_id', id).eq('updated_at', input.expected_updated_at).select(fields + reporter).maybeSingle();
-    this.check(result.error);
-    if (!result.data) throw new ConflictException('Báo cáo vừa được cập nhật. Tải lại để xem nội dung mới trước khi lưu.');
-    return { item: result.data };
-  }
 }

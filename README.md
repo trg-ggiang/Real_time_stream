@@ -138,9 +138,9 @@ Chưa áp dụng migration hoặc nghiệm thu ghi trên DB development thật.
 Chạy migration `supabase/migrations/202611210001_followed_club_notifications.sql` sau các migration trưởng ban/tuyển thành viên, rồi restart backend. Người đã quan tâm nhận thông báo khi CLB đăng bài viết công khai, hoạt động hoặc đợt tuyển; bấm chuông để xem và mở chi tiết. Không gửi bù bài cũ. Migration chưa áp dụng lên Supabase thật; xem [work log](docs/work-logs/2026-11-21-02-phase-04-followed-club-notifications.mdx).
 
 
-## Trợ giúp và báo cáo sự cố — 25/11/2026
+## Trợ giúp và báo cáo sự cố
 
-Menu avatar công khai mở `/help` và `/report-issue`; người gửi theo dõi tại `/help/reports`, admin xử lý tại `/admin/support-reports`. Chạy toàn bộ migration `supabase/migrations/202611250001_support_reports.sql` một lần trong Supabase SQL Editor, restart backend rồi dùng bản frontend mới. Migration chỉ thêm một bảng hỗ trợ, chưa được áp dụng trên Supabase thật trong phiên này. Xem [hướng dẫn](docs/modules/help-support.mdx) và [work log](docs/work-logs/2026-11-25-01-phase-04-help-support-reports.mdx).
+Menu avatar mở `/help` và `/report-issue`. Người gửi xem lại báo cáo tại `/help/reports` và nhận xác nhận qua chuông thông báo. Admin xem nội dung tại `/admin/support-reports`. Áp dụng migration `supabase/migrations/202611300001_support_report_receipts.sql` trước khi chạy bản ứng dụng mới. [Hướng dẫn](docs/modules/help-support.mdx).
 
 ## Vào phòng họp trước giờ — 28/11/2026
 

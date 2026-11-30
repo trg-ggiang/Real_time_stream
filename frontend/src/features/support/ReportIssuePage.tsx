@@ -6,9 +6,9 @@ import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle';
 import { Lightbulb } from '@phosphor-icons/react/dist/csr/Lightbulb';
 import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { categories, createReport, reportCode, type Category, type ReportDraft, type SupportReport } from './support-api';
-import { ReportStatusBadge, SupportLogin, SupportNavigation } from './SupportShared';
+import { SupportLogin, SupportNavigation } from './SupportShared';
 
-function ReportForm({ token, displayName }: { token: string; displayName?: string }) {
+function ReportForm({ token, displayName, onReportSent }: { token: string; displayName?: string; onReportSent?: () => void }) {
   const location = useLocation();
   const source = (location.state as { pagePath?: unknown } | null)?.pagePath;
   const initialPath = typeof source === 'string' && /^\/(?!\/)[^?#\\\s]*$/.test(source) ? source.slice(0, 500) : '';
@@ -34,7 +34,10 @@ function ReportForm({ token, displayName }: { token: string; displayName?: strin
       steps: steps.trim(), page_path: pagePath.trim(), priority };
     try {
       const response = await createReport(token, draft, controller.signal);
-      if (!controller.signal.aborted) setSaved(response.item);
+      if (!controller.signal.aborted) {
+        setSaved(response.item);
+        onReportSent?.();
+      }
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Chưa gửi được báo cáo. Hãy thử lại.');
     } finally {
@@ -44,9 +47,9 @@ function ReportForm({ token, displayName }: { token: string; displayName?: strin
   }
 
   if (saved) return <section className="sp-card sp-receipt" ref={receipt} tabIndex={-1} aria-labelledby="receipt-title">
-    <span className="sp-success-icon"><CheckCircle size={42} weight="duotone" aria-hidden="true" /></span><h2 id="receipt-title">Đã tiếp nhận báo cáo của bạn</h2><p>Cảm ơn bạn đã giúp uniCircle tốt hơn. Bạn có thể theo dõi trạng thái và phản hồi từ quản trị viên trong Báo cáo của tôi.</p>
-    <div className="sp-receipt-code"><span>Mã báo cáo</span><strong>{reportCode(saved.report_id)}</strong><ReportStatusBadge status={saved.status} /></div>
-    <div className="sp-actions"><Link className="sp-primary" to={`/help/reports/${saved.report_id}`}>Theo dõi báo cáo <ArrowRight size={18} aria-hidden="true" /></Link><button type="button" onClick={() => { id.current = crypto.randomUUID(); setSaved(null); setTitle(''); setDescription(''); setSteps(''); setCategory(''); setPriority('normal'); }}>Gửi báo cáo khác</button></div>
+    <span className="sp-success-icon"><CheckCircle size={42} weight="duotone" aria-hidden="true" /></span><h2 id="receipt-title">Đã tiếp nhận báo cáo của bạn</h2><p>Cảm ơn bạn đã gửi báo cáo. Đội ngũ uniCircle sẽ xem xét và khắc phục sự cố. Bạn có thể xem xác nhận trong chuông thông báo.</p>
+    <div className="sp-receipt-code"><span>Mã báo cáo</span><strong>{reportCode(saved.report_id)}</strong></div>
+    <div className="sp-actions"><Link className="sp-primary" to={`/help/reports/${saved.report_id}`}>Xem báo cáo <ArrowRight size={18} aria-hidden="true" /></Link><button type="button" onClick={() => { id.current = crypto.randomUUID(); setSaved(null); setTitle(''); setDescription(''); setSteps(''); setCategory(''); setPriority('normal'); }}>Gửi báo cáo khác</button></div>
   </section>;
 
   return <div className="sp-report-grid"><form className="sp-card sp-form" onSubmit={submit} aria-label="Báo cáo sự cố">
@@ -61,9 +64,9 @@ function ReportForm({ token, displayName }: { token: string; displayName?: strin
     </fieldset>
     {error && <div className="sp-error" role="alert"><p>{error}</p><Link to="/help/reports">Kiểm tra báo cáo đã gửi</Link></div>}
     <div className="sp-form-footer"><p>Gửi với tài khoản <strong>{displayName || 'của bạn'}</strong></p><button className="sp-primary" type="submit" disabled={busy}><PaperPlaneTilt size={19} aria-hidden="true" />{busy ? 'Đang gửi báo cáo…' : 'Gửi báo cáo'}</button></div>
-  </form><aside className="sp-report-aside"><section className="sp-card sp-guidance"><span className="sp-icon"><Lightbulb size={25} aria-hidden="true" /></span><h2>Giúp chúng mình hiểu rõ hơn</h2><p>Một vài chi tiết nhỏ sẽ giúp việc kiểm tra nhanh và chính xác hơn.</p><ol><li><strong>Mô tả điều bạn nhìn thấy</strong><span>Ghi lại thông báo lỗi hoặc tính năng không hoạt động.</span></li><li><strong>Cho biết cách lặp lại</strong><span>Liệt kê các thao tác dẫn đến sự cố.</span></li><li><strong>Theo dõi phản hồi</strong><span>Quản trị viên sẽ cập nhật ngay trong báo cáo của bạn.</span></li></ol></section><div className="sp-aside-help"><h3>Có thể bạn đã có câu trả lời</h3><p>Xem hướng dẫn về tài khoản, CLB và phòng họp trước khi gửi báo cáo.</p><Link to="/help">Mở trung tâm trợ giúp <ArrowRight size={16} aria-hidden="true" /></Link></div></aside></div>;
+  </form><aside className="sp-report-aside"><section className="sp-card sp-guidance"><span className="sp-icon"><Lightbulb size={25} aria-hidden="true" /></span><h2>Giúp chúng mình hiểu rõ hơn</h2><p>Một vài chi tiết nhỏ sẽ giúp việc kiểm tra nhanh và chính xác hơn.</p><ol><li><strong>Mô tả điều bạn nhìn thấy</strong><span>Ghi lại thông báo lỗi hoặc tính năng không hoạt động.</span></li><li><strong>Cho biết cách lặp lại</strong><span>Liệt kê các thao tác dẫn đến sự cố.</span></li></ol></section><div className="sp-aside-help"><h3>Có thể bạn đã có câu trả lời</h3><p>Xem hướng dẫn về tài khoản, CLB và phòng họp trước khi gửi báo cáo.</p><Link to="/help">Mở trung tâm trợ giúp <ArrowRight size={16} aria-hidden="true" /></Link></div></aside></div>;
 }
 
-export function ReportIssuePage({ token, displayName }: { token?: string; displayName?: string }) {
-  return <div className="uc-support"><div className="dc-container sp-container"><SupportNavigation current="Báo cáo sự cố" signedIn={!!token} /><header className="sp-page-heading"><span className="sp-eyebrow">CHÚNG MÌNH LUÔN LẮNG NGHE</span><h1>Bạn gặp sự cố gì?</h1><p>Chia sẻ vấn đề bạn gặp phải để cùng xây dựng một uniCircle tốt hơn.</p></header>{token ? <ReportForm token={token} displayName={displayName} /> : <SupportLogin returnTo="/report-issue" />}</div></div>;
+export function ReportIssuePage({ token, displayName, onReportSent }: { token?: string; displayName?: string; onReportSent?: () => void }) {
+  return <div className="uc-support"><div className="dc-container sp-container"><SupportNavigation current="Báo cáo sự cố" signedIn={!!token} /><header className="sp-page-heading"><span className="sp-eyebrow">CHÚNG MÌNH LUÔN LẮNG NGHE</span><h1>Bạn gặp sự cố gì?</h1><p>Chia sẻ vấn đề bạn gặp phải để cùng xây dựng một uniCircle tốt hơn.</p></header>{token ? <ReportForm token={token} displayName={displayName} onReportSent={onReportSent} /> : <SupportLogin returnTo="/report-issue" />}</div></div>;
 }
