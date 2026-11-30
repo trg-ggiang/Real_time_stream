@@ -37,7 +37,7 @@ test('approval enables screen and audio sources on the exact connected identity'
   assert.equal(writes[0][1], 'guest:connection');
   assert.ok(writes[0][2].permission.canPublishSources.includes(TrackSource.SCREEN_SHARE));
   assert.ok(writes[0][2].permission.canPublishSources.includes(TrackSource.SCREEN_SHARE_AUDIO));
-  assert.equal(writes[0][2].attributes.screenShareRequest, '');
+  assert.equal(writes[0][2].attributes.screenShareRequest, 'approved');
 });
 
 test('denial grants no sharing sources and reports the decision', async () => {
