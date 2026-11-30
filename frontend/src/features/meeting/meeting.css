@@ -118,8 +118,7 @@
 .meeting-app .meeting-controls .lk-button-menu { background: #353539; color: #ececf0; border-radius: 7px; }
 .meeting-app .meeting-controls .lk-button-group { gap: 2px; }
 .meeting-app .notice.error { background: #3f2530; border-color: #9d6174; color: #ffdae2; border-radius: 8px; }
-.meeting-app .screen-share-message { font-size: 11px; color: #d3d3d7; line-height: 1.7; }
-.meeting-app .screen-share-message.error { color: #ffdae2; }
+
 .meeting-app .screen-share-heading { font-size: 11px; padding: 0 0 14px; }
 .meeting-app .screen-share-heading > span { overflow-wrap: anywhere; }
 .meeting-app .screen-share-heading select { background: #353539; color: #f6f6fa; border-color: #818185; font-size: 12px; width: auto; min-width: 0; }

@@ -30,7 +30,7 @@
 .meeting-app[data-theme] .meeting-topbar { background: var(--meeting-bg); }
 .meeting-app[data-theme] .lobby-dashboard .workspace-create { background: transparent; }
 .meeting-app[data-theme] :is(.meeting-account-name, .workspace-form label, .workspace-confirm h2) { color: var(--meeting-text); }
-.meeting-app[data-theme] :is(.workspace-welcome > span, .workspace-help, .workspace-empty, .workspace-session time, .workspace-session p, .workspace-person-info > span, .meeting-call-intro > span, .meeting-camera-label, .screen-share-message, .workspace-setting p) { color: var(--meeting-muted); }
+.meeting-app[data-theme] :is(.workspace-welcome > span, .workspace-help, .workspace-empty, .workspace-session time, .workspace-session p, .workspace-person-info > span, .meeting-call-intro > span, .meeting-camera-label, .workspace-setting p) { color: var(--meeting-muted); }
 .meeting-app[data-theme] :is(.workspace-code, .workspace-code-actions code, .workspace-section-title > svg, .meeting-room-title > svg) { color: var(--meeting-accent); }
 .meeting-app[data-theme] :is(.workspace-person, .workspace-join) { border-color: var(--meeting-line); }
 .meeting-app[data-theme] :is(.meeting-brand-symbol, .meeting-avatar-small, .workspace-role, .workspace-session-status, .workspace-waiting-symbol, .workspace-icon) { background: var(--theme-control); color: var(--meeting-text); border-color: var(--meeting-line); }
@@ -65,7 +65,6 @@
 .meeting-app[data-theme] .workspace-danger, .meeting-app[data-theme] .workspace-danger:hover:not(:disabled) { background: var(--theme-danger); color: #ffffff; border-color: var(--theme-danger); }
 .meeting-app[data-theme] .workspace-danger:hover:not(:disabled) { background: var(--theme-danger-hover); }
 .meeting-app[data-theme] .notice.error { background: var(--theme-danger-soft); color: var(--theme-danger-text); border-color: var(--theme-danger-text); }
-.meeting-app[data-theme] .screen-share-message.error { color: var(--theme-danger-text); }
 .meeting-app[data-theme] .meeting-skip { background: var(--theme-button); color: var(--theme-button-text); }
 
 .account-settings { position: relative; }

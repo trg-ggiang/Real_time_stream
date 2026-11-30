@@ -106,7 +106,7 @@
 .meeting-app .lk-device-menu button { color: #f9f9fd; }
 .meeting-app .lk-device-menu .lk-active { background: #727276; }
 .meeting-room .workspace-management { margin-top: 24px; }
-.meeting-device-controls { display: contents; border: 0; padding: 0; margin: 0; }
+.meeting-device-controls { display: inline-flex; flex: none; align-items: center; gap: inherit; min-inline-size: 0; border: 0; padding: 0; margin: 0; }
 @media (max-width: 1000px) {
   .workspace-dashboard, .workspace-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .workspace-join { border-left: 0; border-top: 1px solid #444448; padding: 28px 0; }

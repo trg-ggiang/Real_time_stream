@@ -668,7 +668,7 @@ export class MeetingsService {
     await this.roomService.updateParticipant(session.livekit_room_name, identity, {
       permission: { ...participant.permission, canPublish: true, canPublishSources: [TrackSource.MICROPHONE, TrackSource.CAMERA,
         ...(approved ? [TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO] : [])] },
-      attributes: { screenShareRequest: approved ? '' : 'denied' },
+      attributes: { screenShareRequest: approved ? 'approved' : 'denied' },
     });
     return { approved };
   }
