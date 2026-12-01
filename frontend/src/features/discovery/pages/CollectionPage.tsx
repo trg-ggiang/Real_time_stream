@@ -6,21 +6,6 @@ import { useCollection } from "../hooks/use-public-query";
 import { ContentCards, QueryState } from "../components/PublicContent";
 import { ClubCategoryFilter } from "../components/ClubCategoryFilter";
 import type { Collection } from "../services/discovery-api";
-const titles = {
-  clubs: [
-    "Tìm một nơi thuộc về.",
-    "Khám phá những cộng đồng cùng sở thích tại Bách khoa.",
-  ],
-  activities: [
-    "Ra ngoài. Gặp nhau.",
-    "Một lịch hẹn mới cho những trải nghiệm ngoài giảng đường.",
-  ],
-  posts: [
-    "Chuyện từ cộng đồng.",
-    "Những ý tưởng, trải nghiệm và dấu ấn được CLB chia sẻ.",
-  ],
-};
-
 export function CollectionPage({ kind }: { kind: Collection }) {
   const [params, setParams] = useSearchParams();
   const q = params.get("q")?.slice(0, 100) || "";
@@ -53,10 +38,6 @@ export function CollectionPage({ kind }: { kind: Collection }) {
       <Link className="dc-back" to="/">
         ← Khám phá
       </Link>
-      <div className="dc-list-heading">
-        <h1>{titles[kind][0]}</h1>
-        <p>{titles[kind][1]}</p>
-      </div>
       <div className="dc-list-toolbar">
         <form
           className="dc-search"
@@ -123,17 +104,7 @@ export function CollectionPage({ kind }: { kind: Collection }) {
             : "Chưa có nội dung phù hợp. Thử từ khóa hoặc khoảng thời gian khác."}
         />
       )}
-      {(q || category || (kind === "activities" && period !== "all")) && !result.loading && (
-        <button
-          className="dc-clear"
-          onClick={() => {
-            setDraft("");
-            setParams({});
-          }}
-        >
-          Xóa bộ lọc
-        </button>
-      )}
+
       <nav className="dc-pagination" aria-label="Phân trang">
         <PaginationButton direction="previous" disabled={page <= 1 || result.loading}
           onClick={() => update({ page: String(page - 1) })} />

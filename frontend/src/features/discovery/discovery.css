@@ -1,4 +1,8 @@
 /* Public-only design system. It does not override meeting/auth/legacy selectors. */
+:root:has(.dc-app) {
+  background: #fff;
+  overscroll-behavior-y: none;
+}
 .dc-app {
   --dc-ink: #152c50;
   --dc-blue: #285fba;
@@ -716,9 +720,6 @@
 }
 .dc-app .dc-pagination button {
   font-size: 14px;
-}
-.dc-clear {
-  margin-top: 24px;
 }
 .dc-state {
   padding: 40px;
@@ -1795,3 +1796,59 @@
   }
 }
 @media(max-width:600px){.dc-app .dc-hero-title{font-size:clamp(36px,11.3vw,44px)}.dc-hero-copy{min-width:0}}
+
+/* Collection search and filters */
+.dc-app .dc-list-page .dc-list-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #e2e9f3;
+  border-radius: 16px;
+  background: #f5f7fb;
+}
+.dc-app .dc-list-page .dc-list-toolbar .dc-search {
+  width: 100%;
+  max-width: none;
+  min-height: 60px;
+  padding: 6px 8px 6px 18px;
+  border: 1px solid #d8e2f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 14px #14284a0a;
+}
+.dc-app .dc-list-page .dc-search input { font-size: 15px; }
+.dc-app .dc-list-page .dc-search button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  background: #245bc3;
+  color: #fff;
+  font-weight: 600;
+}
+.dc-app .dc-list-page .dc-search button:hover { background: #1e4fa9; }
+.dc-app .dc-list-page .dc-period {
+  gap: 12px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: #425875;
+}
+.dc-app .dc-list-page .dc-period select {
+  min-width: 158px;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #d3deed;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+}
+@media(max-width:640px) {
+  .dc-app .dc-list-page .dc-list-toolbar { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .dc-app .dc-list-page .dc-list-toolbar .dc-search { min-height: 54px; padding-left: 12px; }
+  .dc-app .dc-list-page .dc-search button { min-width: 44px; padding-inline: 12px; }
+  .dc-app .dc-list-page .dc-period { width: 100%; }
+  .dc-app .dc-list-page .dc-period select { flex: 1; max-width: none; min-width: 0; }
+}

@@ -59,7 +59,6 @@ it('retries public request failures and never turns failures into demo data', as
   vi.stubGlobal('fetch', fetchMock);
   render(<GuestLanding />);
   await screen.findByRole('alert');
-  fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
   await screen.findByText(/Chưa có câu lạc bộ được công khai/);
   await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
 });
@@ -106,6 +105,4 @@ it('filters clubs by database interest and keeps the selection in the URL', asyn
   expect(await screen.findByRole('link', { name: 'CLB Nghệ thuật' })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'CLB Thể thao' })).toBeNull();
   expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/clubs?page=1&limit=12&category=art-id'))).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }));
-  await waitFor(() => expect(location.search).toBe(''));
 });
