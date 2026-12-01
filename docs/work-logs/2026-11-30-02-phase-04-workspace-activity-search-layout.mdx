@@ -1,0 +1,43 @@
+---
+title: Thanh tìm hoạt động CLB
+description: Tinh chỉnh bộ lọc theo phản hồi người dùng.
+---
+
+## Thông tin phiên
+
+- Session ID: 2026-11-30-02
+- Thời gian bắt đầu/kết thúc: Không có dữ liệu bắt đầu; kết thúc 2026-11-30 (Asia/Saigon)
+- Agent: Codex
+- Phase: 04 — API và React nền tảng
+- Kết quả phiên: Completed
+- Trạng thái phase sau phiên: In Progress
+
+## Mục tiêu và phạm vi được giao
+
+Bỏ bộ lọc hình thức và đặt tìm kiếm cùng hàng với các tab Đã đăng/Của tôi/Chờ duyệt, có biểu tượng phù hợp.
+
+## Công việc hoàn thành
+
+- Bỏ lọc hình thức ở giao diện và API.
+- Đặt thanh tìm kiếm cạnh các tab, dùng biểu tượng kính lúp trong ô và nút tìm.
+- Giữ lọc thời gian ở hàng riêng.
+- Thay đổi `backend/src/workspace/workspace.dto.ts`, `backend/src/workspace/workspace-content.service.ts`, `frontend/src/features/club-workspace/pages/WorkspaceContent.tsx` và `frontend/src/features/club-workspace/workspace-polish.css`.
+
+## Kiểm tra
+
+| Lệnh hoặc kiểm tra | Kết quả | Ghi chú |
+| --- | --- | --- |
+| `git diff --check` | Chưa chạy | Chưa kiểm tra trong lượt tinh chỉnh này. |
+| Automated tests/build/typecheck | Skipped | Không chạy trong lượt này. |
+
+## Quyết định và lý do
+
+Giữ lọc thời gian vì nó phân loại lịch hoạt động; bỏ hẳn `format` khỏi hợp đồng danh sách để không gửi tiêu chí không còn dùng.
+
+## Blocker và việc chưa hoàn thành
+
+Chưa chạy typecheck, test hoặc xem giao diện trên trình duyệt.
+
+## Bước tiếp theo
+
+Kiểm tra hàng tab/tìm kiếm ở desktop và mobile khi có yêu cầu xác minh.

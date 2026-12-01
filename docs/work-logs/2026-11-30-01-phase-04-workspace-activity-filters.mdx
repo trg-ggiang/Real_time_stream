@@ -1,0 +1,41 @@
+---
+title: Bộ lọc hoạt động CLB
+description: Tìm và lọc hoạt động trong danh sách workspace.
+---
+
+## Thông tin phiên
+
+- Session ID: 2026-11-30-01
+- Thời gian bắt đầu/kết thúc: Không có dữ liệu bắt đầu; kết thúc 2026-11-30 (Asia/Saigon)
+- Agent: Codex
+- Phase: 04 — API và React nền tảng
+- Kết quả phiên: Completed
+- Trạng thái phase sau phiên: In Progress
+
+## Mục tiêu và phạm vi được giao
+
+Thêm bộ lọc cho trang Hoạt động CLB trong workspace theo yêu cầu người dùng.
+
+## Công việc hoàn thành
+
+- Thêm tìm theo tiêu đề, lọc thời gian (tất cả/sắp diễn ra/đã kết thúc) và hình thức (trực tiếp/trực tuyến/kết hợp).
+- Đưa các tiêu chí vào query API để lọc trước phân trang; giữ bộ lọc trên URL và giữ tab danh sách hiện tại khi xóa lọc.
+- Thay đổi `backend/src/workspace/workspace.dto.ts`, `backend/src/workspace/workspace.controller.ts`, `backend/src/workspace/workspace-content.service.ts`, `frontend/src/features/club-workspace/pages/WorkspaceContent.tsx` và `frontend/src/features/club-workspace/workspace-polish.css`.
+
+## Kiểm tra
+
+| Lệnh hoặc kiểm tra | Kết quả | Ghi chú |
+| --- | --- | --- |
+| Automated tests/build/typecheck | Skipped | Không chạy theo yêu cầu phiên; chưa có kết quả xác minh tự động. |
+
+## Quyết định và lý do
+
+Lọc tại backend để bộ lọc áp dụng trên toàn bộ kết quả trước khi phân trang, không chỉ trên trang đang hiển thị.
+
+## Blocker và việc chưa hoàn thành
+
+Chưa chạy typecheck, test hoặc kiểm tra giao diện trên trình duyệt.
+
+## Bước tiếp theo
+
+Chạy typecheck/build và kiểm tra trang workspace ở desktop/mobile khi có yêu cầu xác minh.

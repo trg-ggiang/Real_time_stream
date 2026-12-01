@@ -144,7 +144,7 @@ export class WorkspaceController {
     @Param("kind", new ParseEnumPipe(Kind)) k: WorkspaceKind,
     @Query() q: ContentQuery,
   ) {
-    return this.content.list(u.userId, c, k, q.list, q.page, q.limit);
+    return this.content.list(u.userId, c, k, q.list, q.page, q.limit, q.q, q.period);
   }
   @Get("content/:kind/:id")
   @Header("Cache-Control", "private, no-store")

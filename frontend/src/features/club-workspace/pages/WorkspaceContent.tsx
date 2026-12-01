@@ -27,6 +27,7 @@ import {
 } from "../../discovery/components/PublicContent";
 import { publicDate, publicDateOnly, publicDateRange, publicTime } from "../../../shared/lib/content-format";
 import { useUnsavedChanges } from "../../../shared/lib/use-unsaved-changes";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 export function ContentList({ kind }: { kind: ContentKind }) {
   const { token, clubId, membership } = useClub();
   const [params, setParams] = useSearchParams();
@@ -35,9 +36,33 @@ export function ContentList({ kind }: { kind: ContentKind }) {
     : "published";
   const raw = Number(params.get("page") || 1),
     page = Number.isInteger(raw) ? Math.max(1, Math.min(10000, raw)) : 1;
+  const search = kind === "activities" ? params.get("q") || "" : "";
+  const period = kind === "activities" ? params.get("period") || "all" : "all";
+  const [searchInput, setSearchInput] = useState(search);
+  useEffect(() => setSearchInput(search), [search]);
+  function updateFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const next = new URLSearchParams();
+    if (list !== "published") next.set("list", list);
+    const query = String(form.get("q") || "").trim();
+    const nextPeriod = String(form.get("period") || "all");
+    if (query) next.set("q", query);
+    if (nextPeriod !== "all") next.set("period", nextPeriod);
+    setParams(next);
+  }
+  const query = new URLSearchParams({ list, page: String(page), limit: "12" });
+  if (search) query.set("q", search);
+  if (period !== "all") query.set("period", period);
+  function listHref(key: string) {
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    if (key === "published") next.delete("list"); else next.set("list", key);
+    return next.size ? `${base}?${next}` : base;
+  }
   const result = usePersonalQuery<WorkspaceList<ContentItem>>(
     token,
-    `workspace/${clubId}/content/${kind}?list=${list}&page=${page}&limit=12`,
+    `workspace/${clubId}/content/${kind}?${query}`,
   );
   const base = `/workspace/${clubId}/${kind}`;
   return (
@@ -57,6 +82,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
           {kind === "posts" ? "Soạn bài viết" : "Tạo hoạt động"} ↗
         </Link>
       </div>
+      <div className={`cw-content-controls${kind === "activities" ? " has-activity-filters" : ""}`}>
       <nav className="cw-tabs" aria-label="Danh sách nội dung">
         {[
           ["published", "Đã đăng"],
@@ -68,12 +94,17 @@ export function ContentList({ kind }: { kind: ContentKind }) {
           <Link
             key={key}
             aria-current={list === key ? "page" : undefined}
-            to={key === "published" ? base : `${base}?list=${key}`}
+            to={listHref(key)}
           >
             {label}
           </Link>
         ))}
       </nav>
+      {kind === "activities" && <form className="cw-activity-filters" onSubmit={updateFilters}>
+        <label className="cw-activity-search"><span>Tìm hoạt động</span><div className="cw-activity-search-row"><input name="q" type="search" value={searchInput} onChange={event => setSearchInput(event.target.value)} placeholder="Nhập tên hoạt động…" /><button className="cw-primary cw-activity-search-submit" type="submit" aria-label="Tìm kiếm hoạt động" title="Tìm kiếm"><MagnifyingGlass size={18} aria-hidden="true" /></button></div></label>
+        <label><span>Thời gian</span><select name="period" value={period} onChange={event => event.currentTarget.form?.requestSubmit()}><option value="all">Mọi thời gian</option><option value="upcoming">Sắp diễn ra</option><option value="past">Đã diễn ra</option></select></label>
+      </form>}
+      </div>
       {result.data?.items.length ? (
         <div className="cw-content-list">
           {result.data.items.map((item) => (
@@ -103,10 +134,10 @@ export function ContentList({ kind }: { kind: ContentKind }) {
       )}
       <nav className="cw-pagination" aria-label="Phân trang nội dung">
         <PaginationButton direction="previous" disabled={page === 1 || result.loading}
-          onClick={() => setParams({ list, page: String(page - 1) })} />
+          onClick={() => { const next = new URLSearchParams(params); next.set("page", String(page - 1)); setParams(next); }} />
         <span>Trang {page}</span>
         <PaginationButton direction="next" disabled={!result.data?.hasMore || result.loading}
-          onClick={() => setParams({ list, page: String(page + 1) })} />
+          onClick={() => { const next = new URLSearchParams(params); next.set("page", String(page + 1)); setParams(next); }} />
       </nav>
     </>
   );

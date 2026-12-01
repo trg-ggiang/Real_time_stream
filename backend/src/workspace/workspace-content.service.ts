@@ -59,6 +59,8 @@ export class WorkspaceContent {
     list: string,
     page: number,
     limit: number,
+    search = "",
+    period: "all" | "upcoming" | "past" = "all",
   ) {
     const ctx = await this.access.require(userId, clubId);
     if (list === "review" && ctx.membership.role !== "chairperson")
@@ -72,6 +74,12 @@ export class WorkspaceContent {
     if (list === "published") q.eq("publication_status", "published");
     else if (list === "mine") q.eq(s.owner, userId);
     else q.eq("publication_status", "pending_review");
+    if (kind === "activities") {
+      const normalizedSearch = search.trim();
+      if (normalizedSearch) q.ilike("title", `%${normalizedSearch}%`);
+      if (period === "upcoming") q.gte("starts_at", new Date().toISOString());
+      if (period === "past") q.lt("starts_at", new Date().toISOString());
+    }
     const r = await q
       .order("updated_at", { ascending: false })
       .order(s.id)
