@@ -1857,3 +1857,170 @@
   .dc-app .dc-list-page .dc-period { width: 100%; }
   .dc-app .dc-list-page .dc-period select { flex: 1; max-width: none; min-width: 0; }
 }
+
+/* Public club detail: balanced intro and connection panels. */
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-columns {
+  grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding-top: 34px;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy {
+  min-width: 0;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > h2,
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > .dc-rich-text {
+  padding-inline: 30px;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > h2:first-child {
+  margin: 0;
+  padding: 28px 30px 8px;
+  border: 1px solid #c6d8f1;
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: #fff;
+  font-size: 24px;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > .dc-rich-text:first-of-type {
+  margin: 0;
+  padding: 8px 30px 24px;
+  border: 1px solid #c6d8f1;
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: #fff;
+  color: #263b5b;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > h2:not(:first-child) {
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid #c6d8f1;
+  background: #fff;
+  font-size: 22px;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > h2:not(:first-child) + .dc-rich-text {
+  margin: 0;
+  padding-bottom: 22px;
+  border: 1px solid #c6d8f1;
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: #fff;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-more {
+  margin-top: 20px;
+  padding: 22px 24px;
+  border: 1px solid #b9d8ff;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #eaf4ff 0%, #dcecff 100%);
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-more h2 {
+  margin: 0 0 14px;
+  color: #142c50;
+  font-size: 22px;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-more a {
+  min-height: 58px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border: 1px solid #c4d8f2;
+  border-radius: 12px;
+  background: #fff;
+  color: #172f53;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-more a:hover {
+  transform: translateY(-1px);
+  border-color: #7eaff4;
+  background: #f7fbff;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-aside {
+  min-width: 0;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-information {
+  padding: 24px;
+  border: 1px solid #b9d8ff;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #eaf4ff 0%, #deedff 100%);
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-information h2 {
+  margin-bottom: 18px;
+  color: #142c50;
+  font-size: 23px;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-information > p {
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+  color: #1d3455;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-information > p .dc-meta {
+  color: #60718a;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-information > .dc-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-contact-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding-right: 12px;
+  border-right: 1px solid #c6d8f1;
+  color: #17345d;
+  stroke-width: 1.8;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-contact-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-information .ps-action {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+  text-align: center;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-information .ps-action > a {
+  color: #1764ce;
+  font-weight: 600;
+  text-decoration: none;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-information .ps-action > a:hover {
+  text-decoration: underline;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-information .dc-button {
+  min-height: 56px;
+  border-radius: 12px;
+  background: #1764ce;
+  box-shadow: 0 5px 14px #1764ce2b;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+.dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-aside > .dc-meta {
+  padding-inline: 4px;
+  color: #64738a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+@media (max-width: 900px) {
+  .dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-columns { padding-top: 24px; }
+  .dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > h2,
+  .dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > .dc-rich-text { padding-inline: 20px; }
+  .dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > h2:first-child { padding: 22px 20px 6px; font-size: 20px; }
+  .dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-copy > .dc-rich-text:first-of-type { padding: 6px 20px 20px; font-size: 15px; }
+  .dc-app .dc-detail-page:has(.dc-detail-more) .dc-detail-more,
+  .dc-app .dc-detail-page:has(.dc-detail-more) .dc-information { padding: 18px; }
+}

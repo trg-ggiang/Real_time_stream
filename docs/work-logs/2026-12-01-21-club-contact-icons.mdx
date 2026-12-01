@@ -1,0 +1,44 @@
+---
+title: Club contact icons
+description: Session record for contact icon styling on public club details.
+---
+
+## Session information
+
+- Session ID: 2026-12-01-21
+- Date: 2026-12-01 (Asia/Saigon)
+- Agent: Codex
+- Phase: 04 — Application foundation
+- Outcome: Completed
+- Phase status: In Progress
+
+## Objective and scope
+
+Add small visual cues to the email and phone contact lines in the public club detail card.
+
+## Completed work
+
+- Added envelope and phone icons beside club contact information.
+- Aligned contact labels and values with the icons and a subtle divider.
+- Kept non-club detail contact rows unchanged.
+
+Changed files: `frontend/src/features/discovery/pages/PublicDetailPage.tsx` and `frontend/src/features/discovery/discovery.css`.
+
+## Checks
+
+| Command or check | Result | Notes |
+| --- | --- | --- |
+| `git diff --check` | Passed | No whitespace errors. |
+| Frontend tests/build/browser review | Skipped | Not requested. |
+
+## Decisions and rationale
+
+Use the existing Phosphor icon set to match the project's icon style and avoid adding dependencies.
+
+## Blockers and remaining work
+
+None known. Browser review was not run.
+
+## Next step
+
+Review the public club contact panel in the browser at desktop and mobile widths.

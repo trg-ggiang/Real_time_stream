@@ -35,7 +35,7 @@ function JoinMeetingByInvite({ onMeeting, inputRef }: { onMeeting?: () => void; 
         setError(cause instanceof Error ? cause.message : 'Kiểm tra lại mã hoặc đường dẫn mời.');
       }
     }}>
-      <label>Mã hoặc đường dẫn mời<input ref={inputRef} name="invite" type="text" required maxLength={2048} placeholder="Dán link mời hoặc nhập mã cuộc họp" autoComplete="off" onChange={() => setError('')} aria-invalid={!!error} aria-describedby={error ? 'join-meeting-error' : undefined} /></label>
+      <label>Mã hoặc đường dẫn mời<input className="cw-meeting-invite-input" ref={inputRef} name="invite" type="text" required maxLength={2048} placeholder="Dán link mời hoặc nhập mã cuộc họp" autoComplete="off" onChange={() => setError('')} aria-invalid={!!error} aria-describedby={error ? 'join-meeting-error' : undefined} /></label>
       {error && <p id="join-meeting-error" role="alert" className="cw-error">{error}</p>}
       <div><button type="submit" disabled={!onMeeting}>Mở cuộc họp</button></div>
     </form>

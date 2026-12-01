@@ -1,0 +1,30 @@
+﻿---
+title: Compact workspace task navigation
+description: Correct the workspace task chevron and restore compact sidebar sizing.
+---
+
+## Session
+
+- Session ID: 2026-12-01-15
+- Date: 2026-12-01 +07:00
+- Phase: 04 — API and React foundation
+- Outcome: Completed
+- Phase status: In Progress
+
+## Completed
+
+- Replaced the text caret with a CSS chevron that points down when closed and up when open.
+- Reduced the task group header and link heights to near their previous compact dimensions while keeping the new visual hierarchy.
+- Changed `frontend/src/features/club-workspace/workspace-polish.css`.
+
+## Checks
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| `git diff --check` | Passed | No whitespace errors |
+| Navigation JSON and work log links | Passed | Target and references verified |
+| Browser review | Skipped | Not opened in this session |
+
+## Next step
+
+Review the task group in the workspace sidebar at desktop and mobile widths.

@@ -1,0 +1,45 @@
+---
+title: Public club detail layout
+description: Session record for the public-facing club page redesign.
+---
+
+## Session information
+
+- Session ID: 2026-12-01-20
+- Date: 2026-12-01 (Asia/Saigon)
+- Agent: Codex
+- Phase: 04 — Application foundation
+- Outcome: Completed
+- Phase status: In Progress
+
+## Objective and scope
+
+Redesign the public detail screen shown when opening a club, following the supplied navy and pale-blue visual reference while retaining existing content and actions.
+
+## Completed work
+
+- Added a balanced responsive layout for the club introduction, exploration links, and connection panel.
+- Styled the follow action and workspace shortcut within a pale-blue contact card.
+- Kept existing activity and post detail styling outside the club-specific scope.
+
+Changed files: `frontend/src/features/discovery/discovery.css`, `docs/plans/phase-04-application-foundation.mdx`, `docs/plans/master-plan.mdx`, `docs/dev/session-log.mdx`, `docs/CHANGELOG.mdx`, and `docs/docs.json`.
+
+## Checks
+
+| Command or check | Result | Notes |
+| --- | --- | --- |
+| `git diff --check` | Passed | No whitespace errors. |
+| JSON parse | Passed | `docs/docs.json` parsed successfully. |
+| Frontend tests/build/browser review | Skipped | Not requested. |
+
+## Decisions and rationale
+
+Scoped all new styling to the club detail page so other public detail routes retain their existing presentation. Existing follow state and navigation remain owned by `AccountAction`.
+
+## Blockers and remaining work
+
+None known. Visual browser review was not run.
+
+## Next step
+
+Review the club detail page in the browser at desktop and mobile widths.

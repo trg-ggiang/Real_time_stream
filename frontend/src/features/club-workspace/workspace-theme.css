@@ -437,3 +437,138 @@
   .cw-department-fields, .cw-department-options { grid-template-columns: minmax(0, 1fr); }
   .cw-app main .cw-department-form-actions button { min-width: 0; flex: 1; }
 }
+
+/* Light-blue workspace navigation surface, preserving the existing column and row dimensions. */
+.cw-app .cw-sidebar {
+  background: linear-gradient(180deg, #eaf3ff 0%, #f2f7ff 42%, #eaf2fc 100%);
+  border-right-color: #cbdcf2;
+}
+.cw-app .cw-club-identity { gap: 13px; }
+.cw-app .cw-sidebar-avatar {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  background: #d2e4ff;
+  color: #173f78;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+.cw-app .cw-club-identity strong { color: #123664; }
+.cw-app .cw-club-identity small { color: #4d6482; }
+.cw-app .cw-sidebar nav > .cw-overview-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #163d70;
+  font-weight: 700;
+}
+.cw-app .cw-sidebar nav > .cw-overview-link svg { flex: 0 0 18px; color: #244f83; }
+.cw-app .cw-sidebar nav .cw-channel-group { border-top: 1px solid #d4e2f3; }
+.cw-app .cw-sidebar nav .cw-group-heading { color: #58708f; }
+.cw-app .cw-sidebar nav .cw-group-heading button {
+  border-radius: 8px;
+  background: #d7e8ff;
+  color: #174681;
+}
+.cw-app .cw-sidebar nav .cw-group-heading button:hover { background: #c6ddfb; }
+.cw-app .cw-sidebar nav .cw-channel-list:not(.cw-voice-list) a {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  color: #425a78;
+}
+.cw-app .cw-sidebar nav .cw-channel-list:not(.cw-voice-list) a:hover { background: #e0edfc; color: #173f78; }
+.cw-app .cw-sidebar nav .cw-channel-list:not(.cw-voice-list) a.active {
+  background: linear-gradient(100deg, #d6e7ff, #cfe2ff);
+  color: #123f7e;
+  box-shadow: inset 3px 0 #2c67b5;
+  font-weight: 700;
+}
+.cw-app .cw-sidebar nav .cw-voice-list a.cw-voice-link { border-radius: 8px; color: #425a78; }
+.cw-app .cw-sidebar nav .cw-voice-list a.cw-voice-link:hover { background: #e0edfc; color: #173f78; }
+.cw-app .cw-sidebar nav .cw-voice-list a.cw-voice-link.active {
+  background: linear-gradient(100deg, #d6e7ff, #cfe2ff);
+  color: #123f7e;
+  box-shadow: inset 3px 0 #2c67b5;
+  font-weight: 700;
+}
+.cw-app .cw-sidebar nav .cw-voice-list a.cw-voice-link.active svg { color: #174d9b; }
+.cw-app[data-theme="dark"] .cw-sidebar {
+  background: linear-gradient(180deg, #202b3b, #1b2431 70%, #202b3b);
+  border-right-color: #3b4b61;
+}
+.cw-app[data-theme="dark"] .cw-sidebar-avatar { background: #344b69; color: #e5efff; }
+.cw-app[data-theme="dark"] .cw-club-identity strong { color: #edf3fc; }
+.cw-app[data-theme="dark"] .cw-club-identity small,
+.cw-app[data-theme="dark"] .cw-sidebar nav .cw-group-heading { color: #b3c1d5; }
+.cw-app[data-theme="dark"] .cw-sidebar nav .cw-channel-group { border-top-color: #3b4b61; }
+.cw-app[data-theme="dark"] .cw-sidebar nav .cw-group-heading button { background: #344664; color: #e5efff; }
+.cw-app[data-theme="dark"] .cw-sidebar nav .cw-group-heading button:hover { background: #405574; }
+.cw-app[data-theme="dark"] .cw-sidebar nav .cw-channel-list:not(.cw-voice-list) a { color: #c0cde0; }
+.cw-app[data-theme="dark"] .cw-sidebar nav .cw-channel-list:not(.cw-voice-list) a:hover,
+.cw-app[data-theme="dark"] .cw-sidebar nav .cw-voice-list a.cw-voice-link:hover { background: #2a3a51; color: #edf4ff; }
+.cw-app[data-theme="dark"] .cw-sidebar nav .cw-channel-list:not(.cw-voice-list) a.active,
+.cw-app[data-theme="dark"] .cw-sidebar nav .cw-voice-list a.cw-voice-link.active {
+  background: linear-gradient(100deg, #344b6a, #2e4563);
+  color: #f0f6ff;
+  box-shadow: inset 3px 0 #8db5f1;
+}
+.cw-app[data-theme="dark"] .cw-sidebar nav > .cw-overview-link { color: #edf3fc; }
+.cw-app[data-theme="dark"] .cw-sidebar nav > .cw-overview-link svg { color: #c4d9f7; }
+/* Rounded workspace tabs with the established control dimensions. */
+.cw-app main .cw-tabs,
+.cw-app .cw-content-controls.has-activity-filters .cw-tabs {
+  background: linear-gradient(110deg, #eaf3ff, #e3eefc);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #ccddf2;
+}
+.cw-app main .cw-tabs a,
+.cw-app .cw-content-controls.has-activity-filters .cw-tabs a {
+  border-radius: 9px;
+  color: #29486f;
+  text-decoration: none;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.cw-app main .cw-tabs a:hover,
+.cw-app .cw-content-controls.has-activity-filters .cw-tabs a:hover {
+  background: #d6e7fc;
+  color: #173f78;
+}
+.cw-app main .cw-tabs a[aria-current="page"],
+.cw-app .cw-content-controls.has-activity-filters .cw-tabs a[aria-current="page"] {
+  background: linear-gradient(120deg, #2462bd, #1c56aa);
+  color: #fff;
+  box-shadow: 0 2px 5px #173f7820;
+  font-weight: 700;
+}
+.cw-app[data-theme="dark"] main .cw-tabs,
+.cw-app[data-theme="dark"] .cw-content-controls.has-activity-filters .cw-tabs {
+  background: linear-gradient(110deg, #252f3e, #222c3a);
+  box-shadow: inset 0 0 0 1px #414f62;
+}
+.cw-app[data-theme="dark"] main .cw-tabs a,
+.cw-app[data-theme="dark"] .cw-content-controls.has-activity-filters .cw-tabs a { color: #c5d2e5; }
+.cw-app[data-theme="dark"] main .cw-tabs a:hover,
+.cw-app[data-theme="dark"] .cw-content-controls.has-activity-filters .cw-tabs a:hover { background: #34445b; color: #f0f5ff; }
+.cw-app[data-theme="dark"] main .cw-tabs a[aria-current="page"],
+.cw-app[data-theme="dark"] .cw-content-controls.has-activity-filters .cw-tabs a[aria-current="page"] {
+  background: linear-gradient(120deg, #2865bc, #1d509b);
+  color: #fff;
+}
+/* Stronger tint for the meeting invite input; dimensions remain inherited. */
+.cw-app main .cw-meetings .workspace-form .cw-meeting-invite-input {
+  background: #e3edfc;
+  border-color: #b7cbe9;
+  color: #1b3e6a;
+}
+.cw-app main .cw-meetings .workspace-form .cw-meeting-invite-input::placeholder { color: #4c6689; opacity: 1; }
+.cw-app[data-theme="dark"] main .cw-meetings .workspace-form .cw-meeting-invite-input {
+  background: #2a3b53;
+  border-color: #536b8c;
+  color: #edf3fc;
+}
+.cw-app[data-theme="dark"] main .cw-meetings .workspace-form .cw-meeting-invite-input::placeholder { color: #c2d0e3; }

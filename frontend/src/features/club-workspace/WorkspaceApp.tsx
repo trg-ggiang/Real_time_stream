@@ -5,6 +5,8 @@ import { VideoCamera } from "@phosphor-icons/react/dist/csr/VideoCamera";
 import { ClipboardText } from "@phosphor-icons/react/dist/csr/ClipboardText";
 import { NotePencil } from "@phosphor-icons/react/dist/csr/NotePencil";
 import { UserPlus } from "@phosphor-icons/react/dist/csr/UserPlus";
+import { Briefcase } from "@phosphor-icons/react/dist/csr/Briefcase";
+import { SquaresFour } from "@phosphor-icons/react/dist/csr/SquaresFour";
 import {
   Link,
   NavLink,
@@ -147,6 +149,7 @@ function WorkspaceScope({
         ] : []} />
         <aside className="cw-sidebar">
           <div className="cw-club-identity">
+            <span className="cw-sidebar-avatar" aria-hidden="true">{clubName.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase()}</span>
             <div>
               <strong>{clubName}</strong>
               <small>{ctx ? chair ? "Chủ nhiệm" : ctx.membership.role === "head" ? "Trưởng ban" : "Thành viên" : "Đang kiểm tra quyền…"}</small>
@@ -165,11 +168,11 @@ function WorkspaceScope({
             id="workspace-navigation"
             aria-label="Điều hướng CLB"
           >
-            {ctx && <><NavLink to={base} end className="cw-overview-link">Tổng quan CLB</NavLink>
+            {ctx && <><NavLink to={base} end className="cw-overview-link"><SquaresFour size={18} aria-hidden="true" />Tổng quan CLB</NavLink>
             <div className="cw-channel-scroll" role="group" aria-label="Danh sách kênh">
             <ChannelNavigation channels={channels} clubId={clubId} chair={chair} attention={attention[clubId]} />
             </div>
-            <details className="cw-nav-details cw-work-pinned" open={workOpen} onToggle={event => setWorkOpen(event.currentTarget.open)}><summary>Công việc CLB</summary><div>
+            <details className="cw-nav-details cw-work-pinned" open={workOpen} onToggle={event => setWorkOpen(event.currentTarget.open)}><summary><Briefcase size={20} aria-hidden="true" /><span>Công việc CLB</span></summary><div>
               <NavLink to={`${base}/posts/new`}><NotePencil size={17} aria-hidden="true" />Viết bài</NavLink>
               <NavLink to={`${base}/posts`} end><Article size={17} aria-hidden="true" />Bài viết{attention[clubId]?.postRevisions ? <span className="cw-nav-count" aria-label={`${attention[clubId].postRevisions} bài cần sửa`}>{attention[clubId].postRevisions}</span> : null}</NavLink>
               <NavLink to={`${base}/activities`} end><CalendarBlank size={17} aria-hidden="true" />Hoạt động{attention[clubId]?.activityRevisions ? <span className="cw-nav-count" aria-label={`${attention[clubId].activityRevisions} hoạt động cần sửa`}>{attention[clubId].activityRevisions}</span> : null}</NavLink>

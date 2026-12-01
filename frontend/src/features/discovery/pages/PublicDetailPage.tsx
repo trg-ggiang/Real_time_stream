@@ -3,6 +3,8 @@ import { authFormHref } from "../../auth/redirect";
 import { AccountAction } from "../../personal/components/AccountAction";
 import "../../personal/personal.css";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { EnvelopeSimple } from "@phosphor-icons/react/dist/csr/EnvelopeSimple";
+import { Phone } from "@phosphor-icons/react/dist/csr/Phone";
 import { usePublicDetail } from "../hooks/use-public-query";
 import {
   ContentImage,
@@ -142,17 +144,23 @@ export function PublicDetailPage({
               </dl>
             )}
             {item.contact_email && (
-              <p>
-                <span className="dc-meta">Email liên hệ</span>
-                <br />
-                {item.contact_email}
+              <p className={club ? "dc-contact-row" : undefined}>
+                {club && <EnvelopeSimple className="dc-contact-icon" aria-hidden="true" />}
+                <span className={club ? "dc-contact-copy" : undefined}>
+                  <span className="dc-meta">Email liên hệ</span>
+                  <br />
+                  {item.contact_email}
+                </span>
               </p>
             )}
             {item.contact_phone && (
-              <p>
-                <span className="dc-meta">Điện thoại</span>
-                <br />
-                {item.contact_phone}
+              <p className={club ? "dc-contact-row" : undefined}>
+                {club && <Phone className="dc-contact-icon" aria-hidden="true" />}
+                <span className={club ? "dc-contact-copy" : undefined}>
+                  <span className="dc-meta">Điện thoại</span>
+                  <br />
+                  {item.contact_phone}
+                </span>
               </p>
             )}
             {kind !== "posts" && (
