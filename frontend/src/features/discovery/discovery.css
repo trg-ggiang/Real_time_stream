@@ -1,6 +1,11 @@
 /* Public-only design system. It does not override meeting/auth/legacy selectors. */
-:root:has(.dc-app) {
+:root:has(.dc-app),
+:root:has(.cw-app:not([data-theme="dark"])) {
   background: #fff;
+  overscroll-behavior-y: none;
+}
+:root:has(.cw-app[data-theme="dark"]) {
+  background: #17191e;
   overscroll-behavior-y: none;
 }
 .dc-app {
