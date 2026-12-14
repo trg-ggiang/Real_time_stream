@@ -614,6 +614,7 @@ export class MeetingsService {
       roomName: session.livekit_room_name,
       serverUrl,
       participantIdentity: livekitIdentity,
+      mediaPolicy: this.config.get('MEETING_MEDIA_POLICY'),
       token: accessToken,
       ...(deviceMode === 'transfer' ? { transferAfterConnect: true } : {}),
     };

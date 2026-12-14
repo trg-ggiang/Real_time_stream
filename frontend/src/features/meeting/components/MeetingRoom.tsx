@@ -215,7 +215,7 @@ function RoomContent({ onDeviceError, onDeviceEnabled, onMediaPreferenceChange, 
       <div className="meeting-call-layout" data-sidebar-open={showManagement} data-chat-open={chatOpen}>
         <div className="meeting-call-stage">
           <MeetingChat credentials={credentials} accessToken={accessToken} open={chatOpen && !background} onUnreadChange={setChatUnread}>
-            <MeetingMediaLayout onPictureInPicture={pip.open}><MeetingParticipantTile onPictureInPicture={pip.open} /></MeetingMediaLayout>
+            <MeetingMediaLayout onPictureInPicture={pip.open} mediaPolicy={credentials.mediaPolicy}><MeetingParticipantTile onPictureInPicture={pip.open} /></MeetingMediaLayout>
           </MeetingChat>
         </div>
         {showManagement && <aside id="meeting-people" className="meeting-sidebar" aria-label="Thành viên và quản lý cuộc họp">
