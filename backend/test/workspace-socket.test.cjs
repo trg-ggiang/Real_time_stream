@@ -32,6 +32,10 @@ test('channel socket authenticates, sends once, isolates channels and rechecks r
       if (club !== clubId || ![channelId, otherChannel].includes(channel) || userId === 'outsider' || revoked.has(userId)) throw new ForbiddenException();
       return { membership: { membership_id: userId } };
     },
+    async history(userId, club, channel) {
+      await this.requireChannel(userId, club, channel);
+      return { items: [], hasMore: false, cursor: null };
+    },
     async send(userId, club, channel, body) {
       await this.requireChannel(userId, club, channel);
       const id = userId + body.client_message_id;
@@ -63,6 +67,10 @@ test('channel socket authenticates, sends once, isolates channels and rechecks r
     const bad = await connect('bad', channelId, true); assert.equal(bad.connected, false);
     const sender = await connect('sender');
     const receiver = await connect('receiver');
+    const history = await receiver.timeout(3000).emitWithAck('channel:history', {});
+    assert.deepEqual(history, { ok: true, data: { items: [], hasMore: false, cursor: null } });
+    const invalidHistory = await receiver.timeout(3000).emitWithAck('channel:history', { before_id: 'invalid' });
+    assert.equal(invalidHistory.ok, false);
     const otherMembers = await Promise.all(
       Array.from({ length: 8 }, (_, index) => connect('member-' + index)),
     );

@@ -10,7 +10,7 @@ export function ClubCategoryPicker({ selected, onChange, disabled = false }: {
   return (
     <fieldset className="club-category-picker" disabled={disabled}>
       <legend>Loại CLB *</legend>
-      <p>Chọn một hoặc nhiều loại phù hợp với hoạt động của CLB.</p>
+
       {categories.loading && <p role="status">Đang tải loại CLB…</p>}
       {categories.data && !categories.data.length && <p>Chưa có loại CLB để chọn.</p>}
       {categories.data && (

@@ -1,3 +1,4 @@
+import { AvatarContext } from "../profile/AvatarEditor";
 import { UniCircleLogo } from "../../shared/components/UniCircleLogo";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
@@ -90,6 +91,13 @@ export function AuthApp() {
     setLandingToken("");
     setJustRegistered(false);
     setMode("login");
+  }
+
+  function updateAvatar(url: string) {
+    if (!session) return;
+    const updated = { ...session, user: { ...session.user, avatarUrl: url } };
+    saveSession(updated);
+    setSession(updated);
   }
 
   function finishProfile() {
@@ -204,6 +212,7 @@ export function AuthApp() {
             ...session,
             user: {
               ...session.user,
+              avatarUrl: user.avatarUrl === null || typeof user.avatarUrl === 'string' ? user.avatarUrl : session.user.avatarUrl,
               role: typeof user.role === "string" ? user.role : null,
             },
           };
@@ -335,19 +344,22 @@ export function AuthApp() {
     }
   }
 
+  const avatar = { url: session?.user.avatarUrl, update: updateAvatar };
   if (session && !profileReady)
     return (
-      <PersonalProfile
+      <AvatarContext.Provider value={avatar}>
+      <PersonalProfile key={session.access_token}
         token={session.access_token}
         autoContinue={!justRegistered}
         onContinue={finishProfile}
         onLogout={logout}
       />
+      </AvatarContext.Provider>
     );
   if (session && landingToken !== session.access_token)
     return <p role="status">Đang kiểm tra tài khoản…</p>;
   if (session)
-    return <SignedInApp key={session.access_token} session={session} onLogout={logout} />;
+    return <AvatarContext.Provider value={avatar}><SignedInApp key={session.access_token} session={session} onLogout={logout} /></AvatarContext.Provider>;
 
   return (
     <div className="auth-page" data-theme={theme}>

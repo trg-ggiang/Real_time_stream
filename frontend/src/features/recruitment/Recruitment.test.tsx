@@ -4,6 +4,7 @@ import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {MemoryRouter,Route,Routes} from 'react-router-dom';
 import {ClubContext,type WorkspaceSession} from '../club-workspace/workspace-context';
 import {RecruitmentEditor,RecruitmentQueue,RecruitmentApplicationDetail} from './WorkspaceRecruitment';
+import {Interviews} from './Interviews';
 import {RecruitmentApply} from './PublicRecruitment';
 import {FormBuilder,Markdown} from './RecruitmentForm';
 import {newQuestion,serialize,type Detail} from './recruitment-api';
@@ -39,7 +40,7 @@ it('already-member context never displays a submission form',async()=>{
 });
 it('queue decisions require confirmation, preserve row version and stay in recruitment route',async()=>{
  mock((url,o)=>o?.method==='PATCH'?{item:{...app,status:'accepted'}}:{items:[app],total:1});render(<MemoryRouter initialEntries={['/workspace/club/recruitments/campaign/applications']}><ClubContext.Provider value={{...session,membership:{...session.membership,role:'head'}}}><Routes><Route path='/workspace/:clubId/recruitments/:campaignId/applications' element={<RecruitmentQueue/>}/></Routes></ClubContext.Provider></MemoryRouter>);
- fireEvent.click(await screen.findByText('Duyệt'));expect(calls.some(c=>c.options?.method==='PATCH')).toBe(false);fireEvent.click(within(screen.getByRole('dialog',{name:'Duyệt đơn ứng tuyển?'})).getByText('Xác nhận duyệt'));await waitFor(()=>expect(calls.some(c=>c.options?.method==='PATCH')).toBe(true));const request=calls.find(c=>c.options?.method==='PATCH')!;expect(request.url).toBe('/api/workspace/club/recruitments/campaign/applications/application/decision');expect(JSON.parse(String(request.options?.body))).toEqual({approve:true,expected_updated_at:stamp});expect(screen.getByText('Các đơn ứng tuyển vào ban bạn phụ trách.')).toBeTruthy();
+ fireEvent.click(await screen.findByText('Duyệt'));expect(calls.some(c=>c.options?.method==='PATCH')).toBe(false);fireEvent.click(within(screen.getByRole('dialog',{name:'Duyệt đơn ứng tuyển?'})).getByText('Xác nhận duyệt'));await waitFor(()=>expect(calls.some(c=>c.options?.method==='PATCH')).toBe(true));const request=calls.find(c=>c.options?.method==='PATCH')!;expect(request.url).toBe('/api/workspace/club/recruitments/campaign/applications/application/decision');expect(JSON.parse(String(request.options?.body))).toEqual({approve:true,expected_updated_at:stamp});expect(screen.getByRole('heading',{name:'Đơn ứng tuyển'})).toBeTruthy();
 });
 it('recruitment cards in the activity feed open the recruitment page',()=>{
  render(<MemoryRouter><ActivityCard item={{activity_id:'campaign',campaign_id:'campaign',entry_type:'recruitment',club_id:'club',title:'Tuyển kỹ thuật',club_name:'CLB',starts_at:'2020-01-01',ends_at:'2099-01-01'}}/></MemoryRouter>);expect(screen.getByRole('link',{name:'Tuyển kỹ thuật'}).getAttribute('href')).toBe('/recruitments/campaign');expect(screen.getByText('Ứng tuyển trực tuyến')).toBeTruthy();
@@ -66,11 +67,87 @@ it('keeps answers when the applicant returns from review', async () => {
 it('opens the pending queue first and preserves the active filter in applicant detail links', async () => {
  mock(url=>({items:[{...app,status:url.includes('status=accepted')?'accepted':'submitted'}],total:1}));
  render(<MemoryRouter initialEntries={['/workspace/club/recruitments/campaign/applications']}><ClubContext.Provider value={session}><Routes><Route path='/workspace/:clubId/recruitments/:campaignId/applications' element={<RecruitmentQueue/>}/></Routes></ClubContext.Provider></MemoryRouter>);
- expect(screen.getByRole('button',{name:'Chờ duyệt'}).getAttribute('aria-pressed')).toBe('true');
- await screen.findByRole('link',{name:/Xem chi tiết đơn/});
- fireEvent.click(screen.getByRole('button',{name:'Đã duyệt'}));
+ expect(screen.getByRole('link',{name:'Chờ duyệt'}).getAttribute('aria-current')).toBe('page');
+ const detail=await screen.findByRole('link',{name:/Xem chi tiết đơn/});
+ expect(detail.closest('.cw-content-list article')).toBeTruthy();
+ expect(screen.getByRole('navigation',{name:'Phân trang hồ sơ'})).toBeTruthy();
+ fireEvent.click(screen.getByRole('link',{name:'Đã duyệt'}));
  const detailLink=await screen.findByRole('link',{name:/Xem chi tiết đơn/});
+ expect(screen.queryByText(/^1 đơn$/)).toBeNull();
  expect(detailLink.getAttribute('href')).toContain('status=accepted');
  expect(calls.some(({url})=>url.includes('status=submitted'))).toBe(true);
  expect(calls.some(({url})=>url.includes('status=accepted'))).toBe(true);
+});
+
+const schedule={departments:[{id:'d',name:'Ban Kỹ thuật'}],slots:[
+ {id:'s',department:'d',starts:'2099-01-01T02:00:00Z',ends:'2099-01-01T02:20:00Z',host:'Minh Anh',mine:false,booked:false,chosen:false}
+],pending:[{applicant:'a',department:'d',name:'Anh',options:['s']}]};
+it('waits for assignment without collecting availability',async()=>{
+ mock(()=>schedule);
+ render(<Interviews token="token" path="me/recruitment-applications/a"/>);
+ await screen.findByText(/Đang chờ CLB xếp lịch/);
+ expect(screen.queryByRole('checkbox')).toBeNull();
+});
+it('requests a new time against the current session',async()=>{
+ mock(()=>({...schedule,slots:[{...schedule.slots[0],booked:true,requestable:true,session:'session'}]}));
+ render(<Interviews token="token" path="me/recruitment-applications/a"/>);
+ fireEvent.click(await screen.findByText('Xin đổi lịch'));
+ fireEvent.change(screen.getByRole('textbox'),{target:{value:'Chiều thứ ba'}});
+ fireEvent.click(screen.getByText('Gửi yêu cầu'));
+ await screen.findByText(/Đã gửi yêu cầu/);
+ expect(JSON.parse(String(calls.find(c=>c.options?.method==='POST')?.options?.body))).toEqual({session:'session',reason:'Chiều thứ ba'});
+});
+it('filters by Vietnam date and shows the host name without an ownership suffix',async()=>{
+ const mine={...schedule.slots[0],id:'late',host:'Lan',mine:true,editable:true,starts:'2099-01-01T17:10:00Z',ends:'2099-01-01T17:30:00Z'};
+ mock(()=>({...schedule,slots:[...schedule.slots,mine]}));
+ render(<Interviews manager token="token" path="workspace/c/recruitments/r"/>);
+ fireEvent.click(screen.getByText('Lịch phỏng vấn'));
+ const filter=await screen.findByLabelText('Lọc theo ngày');
+ const day=screen.getByRole('option',{name:/02\/01\/2099/}) as HTMLOptionElement;
+ fireEvent.change(filter,{target:{value:day.value}});
+ expect(screen.queryByText('Minh Anh')).toBeNull();
+ expect(screen.getByText('Lan')).toBeTruthy();
+ expect(screen.getByText('Chỉnh sửa')).toBeTruthy();
+ fireEvent.change(filter,{target:{value:''}});
+ expect(screen.getByText('Minh Anh')).toBeTruthy();
+});
+it('opens a series in Vietnam time and hides removal for another host',async()=>{
+ mock(()=>schedule);
+ render(<Interviews manager token="token" path="workspace/c/recruitments/r"/>);
+ fireEvent.click(screen.getByText('Lịch phỏng vấn'));
+ fireEvent.change(await screen.findByLabelText('Ngày phỏng vấn'),{target:{value:'2099-01-01'}});
+ expect(screen.queryByText('Chỉnh sửa')).toBeNull();
+ fireEvent.change(screen.getByLabelText('Giờ kết thúc'),{target:{value:'08:00'}});
+ expect((screen.getByText('Mở ca của tôi') as HTMLButtonElement).disabled).toBe(true);
+ fireEvent.change(screen.getByLabelText('Giờ kết thúc'),{target:{value:'10:10'}});
+ fireEvent.change(screen.getByLabelText('Thời lượng mỗi ca'),{target:{value:'30'}});
+ expect(screen.queryByText(/Sẽ mở|Làm mới lịch|Ứng viên chưa có lịch|ứng viên đang chờ/)).toBeNull();
+ expect((screen.getByText('Xếp lịch tự động') as HTMLButtonElement).disabled).toBe(false);
+ fireEvent.click(screen.getByText('Mở ca của tôi'));
+ await screen.findByText(/Đã mở 2 ca phỏng vấn/);
+ expect(JSON.parse(String(calls.find(c=>c.options?.method==='POST')?.options?.body))).toEqual({
+   action:'add',department:'d',start:'2099-01-01T02:00:00.000Z',end:'2099-01-01T03:10:00.000Z',duration:30
+ });
+});
+
+it('opens the selected application from an expanded interview schedule and returns to the queue',async()=>{
+ mock(url=>url.endsWith('/interviews')?schedule:url.endsWith('/applications/application')
+   ?{item:app,questions:[q],answers:[{question_id:q.question_id,answer_value:'Minh Hải Nguyễn'}],files:[]}
+   :{items:[app],total:1});
+ const path='/workspace/:clubId/recruitments/:campaignId/applications';
+ render(<MemoryRouter initialEntries={['/workspace/club/recruitments/campaign/applications']}>
+   <ClubContext.Provider value={{...session,membership:{...session.membership,role:'head'}}}>
+    <Routes>
+     <Route path={path} element={<RecruitmentQueue/>}/>
+     <Route path={path+'/:applicationId'} element={<RecruitmentApplicationDetail/>}/>
+    </Routes>
+   </ClubContext.Provider>
+ </MemoryRouter>);
+ fireEvent.click(screen.getByText('Lịch phỏng vấn'));
+ await screen.findByText('Mở ca của tôi');
+ fireEvent.click(await screen.findByRole('link',{name:/Xem chi tiết đơn/}));
+ await screen.findByText('Hồ sơ lúc nộp đơn');
+ expect(screen.getByText('Minh Hải Nguyễn')).toBeTruthy();
+ fireEvent.click(screen.getByRole('link',{name:/Đơn ứng tuyển/}));
+ await screen.findByRole('link',{name:/Xem chi tiết đơn/});
 });

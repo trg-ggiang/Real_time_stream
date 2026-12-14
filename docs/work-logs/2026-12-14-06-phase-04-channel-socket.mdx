@@ -1,0 +1,30 @@
+---
+title: Lịch sử chat CLB qua Socket.IO
+---
+
+## Thông tin phiên
+
+2026-12-14-06 · Codex · Phase 04 In Progress · Completed · Asia/Saigon. Không có dữ liệu giờ bắt đầu và kết thúc.
+
+## Mục tiêu và phạm vi
+
+Chuyển lịch sử chat kênh CLB sang Socket.IO.
+
+## Công việc hoàn thành
+
+Kênh CLB dùng `channel:history` để tải lịch sử, phân trang và lấy bù khi kết nối lại hoặc quay về tab. Đã bỏ polling 3 giây.
+
+- `backend/src/workspace/workspace-channel.gateway.ts` kiểm tra phiên, truy vấn và gọi dịch vụ lịch sử theo kênh của socket.
+- `frontend/src/features/club-workspace/pages/WorkspaceChat.tsx` và `services/channel-socket.ts` tải lịch sử qua socket và báo lỗi khi hết thời gian chờ.
+- Cập nhật `backend/test/workspace-socket.test.cjs`, `frontend/src/features/club-workspace/Workspace.test.tsx`, CODE_FLOW.md, tài liệu workspace, kế hoạch, nhật ký, changelog và docs.json.
+
+## Kiểm tra
+
+- `npm --workspace backend run build` và `npm --workspace frontend run typecheck` đạt.
+- `node --test backend/test/workspace-socket.test.cjs` đạt 2/2, dùng Socket.IO cục bộ và dịch vụ giả lập.
+- `npm --workspace frontend test -- src/features/club-workspace/Workspace.test.tsx` đạt 19/19 trên jsdom.
+- Chưa chạy trình duyệt thật hoặc Supabase trực tiếp vì phạm vi kiểm tra dùng dữ liệu giả lập.
+
+## Bước tiếp theo
+
+Thử hai tài khoản trên môi trường tích hợp, ngắt mạng một máy rồi đối chiếu lịch sử sau kết nối lại.

@@ -521,11 +521,7 @@ export function ContentEditor({ kind }: { kind: ContentKind }) {
                 ? "Viết câu chuyện CLB"
                 : "Tạo một hoạt động mới"}
           </h1>
-          <p>
-            {kind === "activities" && membership.role === "chairperson"
-              ? "Bạn có thể lưu nháp hoặc đăng ngay với quyền chủ nhiệm."
-              : "Lưu nháp để viết tiếp; gửi duyệt khi nội dung đã sẵn sàng."}
-          </p>
+
         </div>
       </div>
       <form

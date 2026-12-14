@@ -31,7 +31,7 @@ export function ClubApplicationDialog({ token, onClose, onSubmitted }: { token: 
   return <dialog ref={dialog} className="club-application-dialog" aria-labelledby="club-application-title" onCancel={onClose}>
     <button className="club-application-close" type="button" aria-label="Đóng" onClick={onClose}>×</button>
     <h2 id="club-application-title">Đăng ký thành lập CLB</h2>
-    <p className="club-application-note">Vui lòng cung cấp thông tin cơ bản về câu lạc bộ.</p>
+
     <form onSubmit={event => void submit(event)} aria-busy={busy}>
       <section className="club-application-section"><h3>1. Thông tin cơ bản</h3>
         <label>Tên câu lạc bộ *<input name="name" required minLength={2} maxLength={120} placeholder="VD: CLB Công nghệ thông tin" /></label>

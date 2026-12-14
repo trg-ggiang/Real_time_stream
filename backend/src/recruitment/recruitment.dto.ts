@@ -8,6 +8,9 @@ export class RecruitmentQuery {
  @IsOptional() @IsIn(['all','submitted','accepted','rejected']) status='all';
  @IsOptional() @IsUUID() club_id?:string;
 }
+export class PublicRecruitmentQuery extends RecruitmentQuery {
+ @IsOptional() @IsIn(['open','upcoming','ended']) period?: 'open'|'upcoming'|'ended';
+}
 export class ManagedRecruitmentQuery extends RecruitmentQuery {
  @IsOptional() @IsIn(['all','open','closed','waiting']) campaign_status='all';
 }

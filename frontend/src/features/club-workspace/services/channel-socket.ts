@@ -11,7 +11,9 @@ export async function channelRequest<T>(socket: Socket, event: string, payload: 
   if (!socket.connected) throw new Error('Chat chưa kết nối. Nội dung đang soạn vẫn được giữ.');
   let response: unknown;
   try { response = await socket.timeout(15_000).emitWithAck(event, payload); }
-  catch { throw new Error('Chưa nhận được xác nhận gửi tin. Nội dung được giữ lại; bạn có thể thử gửi lại.'); }
+  catch {
+    if (event === 'channel:history') throw new Error('Không tải được lịch sử kênh. Vui lòng thử lại.');
+    throw new Error('Chưa nhận được xác nhận gửi tin. Nội dung được giữ lại; bạn có thể thử gửi lại.'); }
   const result = response as
     { ok: true; data: T } | { ok: false; code: number; message: string };
   if (!result || typeof result.ok !== 'boolean') throw new Error('Phản hồi chat không hợp lệ.');

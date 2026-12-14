@@ -10,7 +10,7 @@ import { SignOut } from "@phosphor-icons/react/dist/csr/SignOut";
 import { GearSix } from "@phosphor-icons/react/dist/csr/GearSix";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { ProfileForm } from "../profile/ProfileForm";
-import { PersonalActivitiesPage, PersonalLists } from "./pages/PersonalLists";
+import { PersonalActivitiesPage, PersonalClubsPage, PersonalLists } from "./pages/PersonalLists";
 import { ClubRequestDetail, NewClubRequest } from "./pages/ClubRequestPages";
 import type { DiscoveryViewer } from "../discovery/DiscoveryApp";
 import "./personal.css";
@@ -30,14 +30,15 @@ export function PersonalApp({
   onLogout,
 }: DiscoveryViewer) {
   const location = useLocation();
+  const title = nav.find(([path]) => path === location.pathname.replace(/\/$/, ""))?.[1];
   const [open, setOpen] = useState(false);
   const content = useRef<HTMLElement>(null);
   useEffect(() => {
     setOpen(false);
-    document.title = "Không gian của tôi · uniCircle";
+    document.title = (title ?? "Không gian của tôi") + " · uniCircle";
     window.scrollTo(0, 0);
     content.current?.focus({ preventScroll: true });
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, title]);
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -57,7 +58,7 @@ export function PersonalApp({
         </Link>
         <div className="ps-identity">
           <span className="ps-avatar" aria-hidden="true">
-            {viewer.displayName.trim().charAt(0).toUpperCase() || "S"}
+            {viewer.avatarUrl ? <img src={viewer.avatarUrl} alt="" /> : viewer.displayName.trim().charAt(0).toUpperCase() || "S"}
           </span>
           <div>
             <strong>{viewer.displayName}</strong>
@@ -104,29 +105,21 @@ export function PersonalApp({
         </div>
       </aside>
       <div className="ps-workspace">
-        <header className="ps-topbar">
-          <Link to="/">Khám phá Bách khoa ↗</Link>
-          <span>Tài khoản sinh viên</span>
-        </header>
+        {title && <header className="ps-topbar"><h1>{title}</h1></header>}
         <main id="personal-content" ref={content} tabIndex={-1}>
           <Routes>
             <Route path="/me/recruitment-applications" element={<MyRecruitmentApplications token={accessToken} />} />
             <Route path="/me/recruitment-applications/:applicationId" element={<MyRecruitmentApplication token={accessToken} />} />
             <Route path="/me" element={<Navigate replace to="/me/registrations" />} />
-            <Route path="/me/clubs" element={<Navigate replace to="/workspace" />} />
+            <Route path="/me/clubs" element={<PersonalClubsPage token={accessToken} />} />
             <Route
               path="/me/registrations"
               element={<PersonalActivitiesPage token={accessToken} />}
             />
-            {(
-              ["follows"] as const
-            ).map((kind) => (
-              <Route
-                key={kind}
-                path={`/me/${kind}`}
-                element={<PersonalLists token={accessToken} kind={kind} />}
-              />
-            ))}
+            <Route
+              path="/me/follows"
+              element={<PersonalLists token={accessToken} kind="follows" />}
+            />
             <Route
               path="/me/club-requests/new"
               element={<NewClubRequest token={accessToken} />}
@@ -137,17 +130,7 @@ export function PersonalApp({
             />
             <Route
               path="/me/profile"
-              element={
-                <>
-                  <div className="ps-heading">
-                    <div>
-                      <h1>Hồ sơ cá nhân</h1>
-                      <p>Cập nhật thông tin sinh viên của bạn.</p>
-                    </div>
-                  </div>
-                  <ProfileForm token={accessToken} />
-                </>
-              }
+              element={<ProfileForm token={accessToken} />}
             />
             <Route
               path="*"

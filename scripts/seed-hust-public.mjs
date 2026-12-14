@@ -3,15 +3,16 @@ import { createHash } from 'node:crypto';
 
 // Run from repository root. Dry run by default; credentials stay backend-only.
 process.loadEnvFile('backend/.env');
-const manifest = JSON.parse(await readFile('data/hust-public.json', 'utf8'));
+const extra = process.argv.includes('--clubs-202612');
+const manifest = JSON.parse(await readFile(extra ? 'data/hust-clubs-202612.json' : 'data/hust-public.json', 'utf8'));
 const apply = process.argv.includes('--apply');
 const owner = process.argv.find(x => x.startsWith('--owner='))?.slice(8);
 const id = key => {
   const h = createHash('sha256').update(`hust-public-v1:${key}`).digest('hex');
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
 };
-const sourceText = item => `${item.text}\n\nNguồn: ${item.sources.join('\n')}\nBiên soạn từ nguồn công khai ngày ${manifest.researched_at}.`;
-const stamp = '2026-11-15T12:00:00+07:00';
+const sourceText = item => extra ? item.text : `${item.text}\n\nNguồn: ${item.sources.join('\n')}\nBiên soạn từ nguồn công khai ngày ${manifest.researched_at}.`;
+const stamp = extra ? new Date().toISOString() : '2026-11-15T12:00:00+07:00';
 const note = 'hust-public-v1: Nội dung tham khảo nhập từ nguồn công khai; không đại diện quản trị CLB.';
 const tables = {
   clubs: manifest.clubs.map(c => ({ club_id: id(c.key), name: c.name, summary: c.summary,
@@ -33,6 +34,8 @@ const tables = {
     reviewed_by: owner, reviewed_at: stamp, published_at: stamp, review_note: note })),
 };
 
+if (!tables.club_activities.length) delete tables.club_activities;
+
 async function api(path, options = {}) {
   const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${path}`, {
     ...options, headers: { apikey: process.env.SUPABASE_SECRET_KEY,
@@ -48,7 +51,7 @@ try {
   for (const item of [...manifest.clubs, ...manifest.activities, ...manifest.posts]) {
     if (!item.sources?.length || !item.text) throw new Error('Missing source or text');
     for (const field of ['cover_url', 'logo_url']) if (item[field]) {
-      if (!item[field].startsWith('/images/hust/')) throw new Error('Unexpected asset path');
+      if (!/^\/images\/(hust|guest)\/[a-z0-9.-]+$/i.test(item[field])) throw new Error('Unexpected asset path');
       await access(`frontend/public${item[field]}`);
     }
   }

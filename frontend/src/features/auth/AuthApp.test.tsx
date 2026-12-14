@@ -162,6 +162,8 @@ it('keeps an incomplete account on the profile form until save succeeds', async 
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
   }
   fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+  expect(await screen.findByRole('heading', { name: 'Thêm ảnh đại diện' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
   await screen.findByText('Trang chủ Student');
   expect(fetchMock.mock.calls.some(([url, options]) => url === '/api/users/me/profile' && options.method === 'PATCH')).toBe(true);
 });

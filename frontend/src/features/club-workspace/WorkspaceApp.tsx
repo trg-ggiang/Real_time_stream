@@ -1,3 +1,4 @@
+import { clubDisplayName } from "../../shared/lib/club-display";
 import { useEffect, useRef, useState } from "react";
 import { Article } from "@phosphor-icons/react/dist/csr/Article";
 import { CalendarBlank } from "@phosphor-icons/react/dist/csr/CalendarBlank";
@@ -59,7 +60,7 @@ export function WorkspaceApp(props: DiscoveryViewer) {
       key={props.accessToken}
       {...props}
       clubId={clubId}
-      clubs={clubs.data?.items}
+      clubs={clubs.data?.items.map(row => ({...row, club: {...row.club, name: clubDisplayName(row.club.club_id, row.club.name)}}))}
     />
   );
 }
@@ -117,9 +118,9 @@ function WorkspaceScope({
     return () => window.removeEventListener("keydown", close);
   }, []);
   useEffect(() => {
-    document.title = `${state.data?.club.name || "Không gian CLB"} · uniCircle`;
-  }, [state.data?.club.name]);
-  const ctx = state.data,
+    document.title = `${clubDisplayName(clubId, state.data?.club.name) || "Không gian CLB"} · uniCircle`;
+  }, [clubId, state.data?.club.name]);
+  const ctx = state.data ? {...state.data, club: {...state.data.club, name: clubDisplayName(clubId, state.data.club.name)}} : state.data,
     chair = ctx?.membership.role === "chairperson",
     base = `/workspace/${clubId}`;
   const clubName = ctx?.club.name || clubs?.find(item => item.club.club_id === clubId)?.club.name || "Không gian CLB";
@@ -271,10 +272,7 @@ function Denied() {
   return (
     <div className="cw-panel">
       <h1>Chỉ dành cho chủ nhiệm</h1>
-      <p>
-        Bạn vẫn có thể xem nội dung và gửi đề xuất trong không gian sinh hoạt
-        của CLB.
-      </p>
+
     </div>
   );
 }

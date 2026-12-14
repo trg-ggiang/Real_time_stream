@@ -193,3 +193,48 @@
     padding: 24px 20px;
   }
 }
+
+.pf-avatar {
+  display: grid;
+  justify-items: center;
+  padding: 32px 16px;
+  text-align: center;
+  gap: 18px;
+}
+.pf-avatar h1 { font-size: 26px; }
+.pf-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: #e8f0ff;
+  color: #2554a5;
+  border: 4px solid white;
+  box-shadow: 0 0 0 1px #c6d6ee;
+}
+.pf-portrait img, .ps-avatar img, .dc-account-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.pf-portrait img { position: absolute; inset: 0; }
+.pf-portrait .uc-image-picker {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 0;
+  justify-content: center;
+  width: 44px;
+  border-radius: 50%;
+  border: 3px solid white;
+  color: white;
+  background: #2255b5;
+}
+.pf-portrait .uc-image-picker:hover:not(:has(:disabled)) { background: #173e82; }
+.pf-portrait .uc-image-picker span { display: none; }
+.pf-photo-actions { display:flex; gap:12px; }
+.pf-photo-actions button + button { background:#2255b5; color:white; }
+.pf-photo-actions button:disabled { opacity: .6; cursor: wait; }

@@ -56,20 +56,14 @@ export function MembersPage() {
       <div className="cw-heading">
         <div>
           <h1>Những người cùng CLB</h1>
-          <p>
-            Mỗi thành viên thuộc một ban. Vai trò chủ nhiệm chỉ có hiệu lực
-            trong CLB này.
-          </p>
+
         </div>
         <span className="cw-count">{state.data?.total ?? "…"} thành viên</span>
       </div>
       {chair && (
         <section className="cw-panel">
           <h2>Thêm thành viên</h2>
-          <p className="cw-muted">
-            Dùng email tài khoản đã đăng ký. Đây là thêm trực tiếp, chưa gửi lời
-            mời qua email.
-          </p>
+
           <form className="cw-inline-form" onSubmit={add}>
             <label>
               Email tài khoản

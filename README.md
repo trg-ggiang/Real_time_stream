@@ -12,7 +12,7 @@
 - **Tài khoản** yêu cầu hoàn thiện hồ sơ sau khi đăng ký hoặc khi đăng nhập bằng tài khoản còn thiếu hồ sơ. Sinh viên mặc định về `/`, admin về `/admin`, còn đích nội bộ hợp lệ được giữ. Trang `/me` chứa hồ sơ, theo dõi CLB, hoạt động đã đăng ký và lịch sử đề nghị thành lập CLB.
 - **Không gian sinh hoạt** tại `/workspace` có kênh Chung và kênh ban, quản lý thành viên, nội dung và lịch họp gắn CLB. Chat kênh dùng Socket.IO, lưu trên Supabase và tải bù qua HTTP.
 - **Quản trị** tại `/admin` có danh sách CLB và quy trình duyệt hoặc từ chối đề nghị thành lập.
-- **Meeting** dùng LiveKit Cloud cho media, NestJS/Supabase cho phiên và quyền vào, Socket.IO cho chat theo phiên. Người đang họp có thể về Không gian CLB để nhắn tin và dùng Picture-in-Picture (PiP) trên trình duyệt hỗ trợ. Tuyển thành viên đã nối vào workspace. Phỏng vấn chưa triển khai.
+- **Meeting** dùng LiveKit Cloud cho media, NestJS/Supabase cho phiên và quyền vào, Socket.IO cho chat theo phiên. Người đang họp có thể về Không gian CLB để nhắn tin và dùng Picture-in-Picture (PiP) trên trình duyệt hỗ trợ. Tuyển thành viên đã nối vào workspace. Đã có xếp lịch phỏng vấn theo ban. Xem hướng dẫn cuối trang.
 
 ## Cài đặt và cấu hình
 
@@ -145,3 +145,24 @@ Menu avatar mở `/help` và `/report-issue`. Người gửi xem lại báo cáo
 ## Vào phòng họp trước giờ — 28/11/2026
 
 Form lên lịch có tùy chọn trong Cài đặt nâng cao để vào phòng sớm tối đa 15 phút, mặc định tắt. Họp thường hoạt động với schema cũ. Để bật vào sớm trên môi trường development, áp dụng `supabase/migrations/202611280001_meeting_early_join.sql` để thêm cột `meetings.allow_early_join`, rồi restart backend. Migration chưa được áp dụng lên Supabase thật trong phiên này. [Work log](docs/work-logs/2026-11-28-01-phase-04-meeting-calendar-markers).
+
+## Xếp lịch phỏng vấn
+
+Áp dụng `supabase/migrations/202612120001_interviews.sql` rồi `supabase/migrations/202612120002_interview_duration.sql` rồi `supabase/migrations/202612130001_interview_changes.sql` sau các migration tuyển thành viên và meeting (gồm early join), sau đó triển khai backend và frontend cùng phiên bản.
+
+1. Trong Đơn ứng tuyển của đợt đang mở hoặc đã đóng nhận đơn, chủ nhiệm hoặc trưởng ban mở Lịch phỏng vấn và đăng ký ca của mình. Chọn giờ bắt đầu, giờ kết thúc cùng ngày theo giờ Việt Nam và thời lượng 10, 15, 20, 25, 30, 45 hoặc 60 phút. Mỗi lượt mở 1-24 ca trọn vẹn. Thời gian dư cuối buổi để trống.
+2. Sau khi nộp đơn, ứng viên chờ CLB xếp lịch. Mở chi tiết đơn để xem ca đã chốt và gửi yêu cầu đổi lịch. Lịch cũ vẫn có hiệu lực khi chờ xử lý.
+3. Chọn ngày trong mục Ca phỏng vấn để xem ca theo ngày Việt Nam. Xếp lịch tự động vẫn áp dụng cho tất cả các ngày của ban. Người quản lý mở Lịch phỏng vấn, chọn ban và xác nhận Xếp lịch tự động. Mỗi đơn được ghép tối đa một lần. Ca đã chốt được giữ nguyên. Chọn Chỉnh sửa trên ca của mình để đổi ứng viên, chuyển sang ca trống khác, từ chối yêu cầu hoặc hủy buổi phỏng vấn.
+4. Hai bên thu gọn rồi mở lại Lịch phỏng vấn để xem lịch mới và vào đúng phòng. Phòng dùng loại cá nhân có phòng chờ vì ứng viên chưa thuộc CLB. Duyệt đơn sau khi phỏng vấn. Quyết định kết nạp hoặc từ chối không tự hủy phòng.
+
+Hệ thống chỉ kiểm tra trùng giữa các ca phỏng vấn, chưa đồng bộ lịch họp khác hoặc lịch ngoài. Chưa có thông báo đẩy.
+
+## Ảnh hồ sơ và cộng đồng
+
+Sau khi lưu hồ sơ, người dùng có thể bỏ qua bước ảnh đại diện. Hồ sơ cá nhân dùng lại bộ chọn ảnh JPG, PNG, WebP tối đa 5 MB. API `POST /api/media/images/avatar` nhận trường `file` khi hồ sơ đã đủ thông tin, lưu vào thư mục avatars của bucket app-images và cập nhật users.avatar_url. Ảnh được truy cập công khai.
+
+Ảnh bìa công khai của CLB và hoạt động dùng URL Supabase Storage trong bucket công khai `app-images`, thư mục `community`. Chuẩn bị bucket cho phép JPG trước khi chạy seed trên dự án mới. Giữ thư mục `frontend/public/images/community` để có bản gốc cho seed và trang ghi công. Xem thông tin tác giả ở `/images/community/credits.html`. Khi cập nhật ảnh hoạt động đã công bố, kiểm tra lại trạng thái vì DB có thể đưa hoạt động về bản nháp.
+
+### Bài viết mô phỏng tháng 12/2026
+
+Chạy `node scripts/seed-posts-202612.mjs` từ thư mục gốc để kiểm tra với cấu hình Supabase trong `backend/.env`. Tham số `--apply` ghi dữ liệu. Bộ 200 bài đã được nạp vào dự án dùng chung.

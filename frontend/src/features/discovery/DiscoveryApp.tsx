@@ -38,7 +38,7 @@ import "./discovery.css";
 import "./discovery-home.css";
 
 export interface DiscoveryViewer {
-  viewer?: { displayName: string };
+  viewer?: { displayName: string; avatarUrl?: string | null };
   role?: string | null;
   accessToken?: string;
   onMeeting?: () => void;
@@ -92,7 +92,7 @@ export function DiscoveryApp({
     main.current?.focus({ preventScroll: true });
   }, [location.pathname, location.search]);
   useEffect(() => {
-    document.title = `${location.pathname.startsWith("/admin") ? "Quản trị hệ thống" : location.pathname === '/report-issue' ? 'Báo cáo sự cố' : location.pathname.startsWith('/help/reports') ? 'Báo cáo của tôi' : location.pathname === '/help' ? 'Trợ giúp và hỗ trợ' : location.pathname.startsWith("/clubs") ? "Câu lạc bộ" : location.pathname.startsWith("/activities") ? "Hoạt động" : location.pathname.startsWith("/posts") ? "Bài viết" : "Khám phá"} · uniCircle`;
+    document.title = `${location.pathname.startsWith("/admin") ? "Quản trị hệ thống" : location.pathname === '/report-issue' ? 'Báo cáo sự cố' : location.pathname.startsWith('/help/reports') ? 'Báo cáo của tôi' : location.pathname === '/help' ? 'Trợ giúp và hỗ trợ' : location.pathname.startsWith("/clubs") ? "Câu lạc bộ" : location.pathname.startsWith("/activities") ? "Hoạt động" : location.pathname.startsWith("/recruitments") ? "Tuyển thành viên" : location.pathname.startsWith("/posts") ? "Bài viết" : "Khám phá"} · uniCircle`;
   }, [location.pathname]);
   const authUrl = (mode: "login" | "register") =>
     authFormHref(mode, `${location.pathname}${location.search}${location.hash}`);
@@ -191,6 +191,7 @@ export function DiscoveryApp({
           >
             <NavLink to="/clubs">Câu lạc bộ</NavLink>
             <NavLink to="/activities">Hoạt động</NavLink>
+            <NavLink to="/recruitments">Tuyển thành viên</NavLink>
             <NavLink to="/posts">Bài viết</NavLink>
             {viewer && <NavLink to="/workspace">Không gian sinh hoạt</NavLink>}
           </nav>
@@ -201,7 +202,7 @@ export function DiscoveryApp({
             {viewer ? (
               <details ref={accountMenu}>
                 <summary aria-label={`Menu tài khoản của ${viewer.displayName}`}>
-                  <span className="dc-account-avatar" aria-hidden="true">{initials || "U"}</span>
+                  <span className="dc-account-avatar" aria-hidden="true">{viewer.avatarUrl ? <img src={viewer.avatarUrl} alt="" /> : initials || "U"}</span>
                 </summary>
                 <div className="dc-account-menu">
                   <p className="dc-account-heading">Sinh viên · {viewer.displayName}</p>
@@ -243,6 +244,7 @@ export function DiscoveryApp({
         >
           <Link to="/clubs">Câu lạc bộ</Link>
           <Link to="/activities">Hoạt động</Link>
+          <Link to="/recruitments">Tuyển thành viên</Link>
           <Link to="/posts">Bài viết</Link>
           {viewer && <Link to="/workspace">Không gian sinh hoạt</Link>}
         </nav>
@@ -306,6 +308,7 @@ export function DiscoveryApp({
               <h2>Khám phá</h2>
               <Link to="/clubs">Câu lạc bộ</Link>
               <Link to="/activities">Hoạt động</Link>
+              <Link to="/recruitments">Tuyển thành viên</Link>
               <Link to="/posts">Bài viết</Link>
             </div>
             <div>
@@ -321,9 +324,9 @@ export function DiscoveryApp({
             </div>
           </div>
           <div className="dc-footer-bottom">
-            <span>Dự án mô phỏng nền tảng CLB tại Bách khoa.</span>
+            <span><a href="/images/community/credits.html">Nguồn ảnh</a></span>
             <span>
-              Nội dung tham khảo không đại diện quản trị CLB chính thức.
+              Bản mô phỏng
             </span>
           </div>
         </div>

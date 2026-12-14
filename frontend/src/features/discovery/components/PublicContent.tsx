@@ -1,5 +1,6 @@
+import { activityTitle } from "../../../shared/lib/content-format";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { safePublicUrl, publicDate, publicDateOnly } from "../../../shared/lib/content-format";
 import {
@@ -43,7 +44,7 @@ export function ContentImage({
     </div>
   );
 }
-export function LinkedText({ text = "" }: { text?: string }) {
+export function LinkedText({ text = "", compactLinks = false }: { text?: string; compactLinks?: boolean }) {
   return (
     <>
       {text.split(/(https?:\/\/[^\s<>"']+)/gi).map((part, index) => {
@@ -53,7 +54,7 @@ export function LinkedText({ text = "" }: { text?: string }) {
         return href ? (
           <span key={index}>
             <a href={href} target="_blank" rel="noopener noreferrer">
-              {clean}
+              {compactLinks ? new URL(href).hostname.replace(/^www\./, "") : clean}
             </a>
             {part.slice(clean.length)}
           </span>
@@ -103,7 +104,23 @@ export function QueryState({
     </div>
   ) : null;
 }
-export function ClubCard({ item }: { item: PublicItem }) {
+export function ClubCard({ item, directory=false }: { item: PublicItem; directory?:boolean }) {
+ const {search}=useLocation();
+ if(directory){
+ const words=(item.name || "").replace(/^CLB\s+/i,"").trim().split(/\s+/);
+ const initials=words.slice(0,2).map(word=>word[0]).join("").toUpperCase();
+ return <article className="club-tile">
+   <Link to={itemPath("clubs",item)+search} aria-label={item.name}>
+    <ContentImage className={item.cover_url?"club-picture":"club-picture club-symbol"} src={item.cover_url||item.logo_url} fallbackText={initials} />
+    <div className="club-caption">
+      <h2>{item.name}</h2>
+      <ArrowUpRight size={22} aria-hidden="true"/>
+
+    </div>
+   </Link>
+ </article>
+ }
+
   return (
     <article className="dc-club-card">
       <Link
@@ -118,12 +135,12 @@ export function ClubCard({ item }: { item: PublicItem }) {
         />
       </Link>
       <div className="dc-club-identity">
-        <ContentImage src={item.logo_url} className="dc-logo" />
+        <ContentImage src={item.logo_url || item.cover_url} className="dc-logo" />
         <h3>
           <Link to={itemPath("clubs", item)}>{item.name}</Link>
         </h3>
       </div>
-      <p>{item.summary || "Khám phá câu chuyện và hoạt động của CLB."}</p>
+
       <Link className="dc-inline" to={itemPath("clubs", item)}>
         Tìm hiểu CLB <ArrowUpRight aria-hidden="true" />
       </Link>
@@ -170,7 +187,7 @@ export function ActivityCard({ item }: { item: PublicItem }) {
         <div>
           <p className="dc-meta">{item.club_name}{item.entry_type==='recruitment'&&' · Tuyển thành viên'}</p>
           <h3>
-            <Link to={itemPath("activities", item)}>{item.title}</Link>
+            <Link to={itemPath("activities", item)}>{activityTitle(item.title, item.club_name)}</Link>
           </h3>
           <p className="dc-meta">
             {item.entry_type==='recruitment'?'Ứng tuyển trực tuyến':item.location_name || "Xem thông tin địa điểm"}
@@ -218,7 +235,7 @@ export function PostCard({
         </h3>
         <p>{item.summary}</p>
         <Link className="dc-inline" to={itemPath("posts", item)}>
-          Đọc câu chuyện <ArrowUpRight aria-hidden="true" />
+          Tìm hiểu thêm <ArrowUpRight aria-hidden="true" />
         </Link>
       </div>
     </article>
@@ -228,7 +245,9 @@ export function ContentCards({
   kind,
   items,
   landing = false,
+  directory=false,
 }: {
+  directory?: boolean;
   kind: Collection;
   items: PublicItem[];
   landing?: boolean;
@@ -236,7 +255,9 @@ export function ContentCards({
   return (
     <div
       className={
-        kind === "clubs"
+        directory && kind === "posts"
+          ? "dc-clubs-grid post-directory-grid"
+          : kind === "clubs"
           ? "dc-clubs-grid"
           : kind === "activities"
             ? "dc-events-grid"
@@ -245,11 +266,23 @@ export function ContentCards({
     >
       {items.map((item, i) =>
         kind === "clubs" ? (
-          <ClubCard key={item.club_id} item={item} />
+          <ClubCard key={item.club_id} item={item} directory={directory} />
         ) : kind === "activities" ? (
           <ActivityCard key={item.activity_id} item={item} />
         ) : (
-          <PostCard key={item.post_id} item={item} featured={i === 0} landing={landing} />
+          directory ? (
+            <article key={item.post_id} className="club-tile post-tile">
+              <Link to={itemPath("posts", item)}>
+                <ContentImage src={item.cover_url} className="club-picture" />
+                <div className="club-caption">
+                  <p className="dc-meta">{item.club_name} · {publicDateOnly(item.published_at)}</p>
+                  <h2>{item.title}</h2>
+                  <p>{item.summary}</p>
+                  <span className="dc-inline">Tìm hiểu thêm <ArrowUpRight aria-hidden="true" /></span>
+                </div>
+              </Link>
+            </article>
+          ) : <PostCard key={item.post_id} item={item} featured={i === 0} landing={landing} />
         ),
       )}
     </div>

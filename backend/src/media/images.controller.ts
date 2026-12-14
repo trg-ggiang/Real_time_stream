@@ -21,12 +21,34 @@ function imageType(buffer: Buffer) {
 @Injectable()
 export class ImagesService {
   constructor(private readonly supabase: SupabaseService) {}
+  async saveAvatar(user: User, file?: ImageFile) {
+    const { url, path } = await this.store(user.userId, file, 'avatars/');
+    const bucket = this.supabase.client.storage.from(bucketName);
+    const { data, error } = await this.supabase.client.from('users')
+      .update({ avatar_url: url }).eq('user_id', user.userId).select('avatar_url').single();
+    if (error || !data) {
+      await bucket.remove([path]).catch(() => undefined);
+      throw new ServiceUnavailableException('Chưa lưu được ảnh đại diện.');
+    }
+    const prefix = 'avatars/' + encodeURIComponent(user.userId) + '/';
+    const base = bucket.getPublicUrl(prefix).data.publicUrl;
+    const previous = user.avatarUrl?.startsWith(base) ? user.avatarUrl.slice(base.length) : '';
+    if (/^[a-f0-9-]{36}\.(jpg|webp|png)$/.test(previous) && user.avatarUrl !== url)
+      await bucket.remove([prefix + previous]).catch(() => undefined);
+    return { url };
+  }
+
   async upload(userId: string, file?: ImageFile) {
+    const { url } = await this.store(userId, file, '');
+    return { url };
+  }
+
+  private async store(userId: string, file: ImageFile | undefined, prefix: string) {
     if (!file?.buffer || file.size !== file.buffer.length || file.size < 16 || file.size > imageLimit) throw new BadRequestException('Chọn ảnh hợp lệ, tối đa 5 MB.');
     const mime = imageType(file.buffer);
     if (!mime || mime !== file.mimetype) throw new BadRequestException('Chỉ nhận ảnh JPG, PNG hoặc WebP đúng định dạng.');
     const storage = this.supabase.client.storage;
-    const path = `${encodeURIComponent(userId)}/${randomUUID()}.${mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1]}`;
+    const path = prefix + `${encodeURIComponent(userId)}/${randomUUID()}.${mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1]}`;
     const bucket = storage.from(bucketName);
     const options = { contentType: mime, upsert: false, cacheControl: '31536000' };
     let result = await bucket.upload(path, file.buffer, options);
@@ -37,7 +59,7 @@ export class ImagesService {
       result = await bucket.upload(path, file.buffer, options);
     }
     if (result.error) throw new ServiceUnavailableException('Chưa tải được ảnh lên. Hãy thử lại.');
-    return { url: bucket.getPublicUrl(path).data.publicUrl };
+    return { path, url: bucket.getPublicUrl(path).data.publicUrl };
   }
 }
 
@@ -45,6 +67,13 @@ export class ImagesService {
 @UseGuards(JwtAuthGuard, CompleteProfileGuard, ThrottlerGuard)
 export class ImagesController {
   constructor(private readonly images: ImagesService) {}
+  @Post('avatar') @Header('Cache-Control', 'private, no-store')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: imageLimit, files: 1, fields: 0 } }))
+  avatar(@CurrentUser() user: User, @UploadedFile() file?: ImageFile) {
+    return this.images.saveAvatar(user, file);
+  }
+
   @Post() @Header('Cache-Control', 'private, no-store')
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: imageLimit, files: 1, fields: 0 } }))

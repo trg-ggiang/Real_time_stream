@@ -121,10 +121,7 @@ export function NewClubRequest({ token }: { token: string }) {
             ← CLB tham gia
           </Link>
           <h1>Đưa CLB đến cộng đồng</h1>
-          <p>
-            Gửi thông tin để admin xét duyệt. CLB chỉ xuất hiện công khai sau
-            khi được chấp thuận.
-          </p>
+
         </div>
       </div>
       <form className="ps-request-form" onSubmit={submit} aria-busy={busy}>
@@ -163,9 +160,7 @@ export function NewClubRequest({ token }: { token: string }) {
           ))}
         </div>
         <ClubCategoryPicker selected={categoryIds} onChange={setCategoryIds} disabled={busy || uncertain} />
-        <p className="ps-small">
-          Chọn logo và ảnh bìa từ thiết bị. Hệ thống tải ảnh lên và tự lưu đường dẫn.
-        </p>
+
         {(['logo_url', 'cover_url'] as const).map(key => <ImageUpload key={key} token={token} label={key === 'logo_url' ? 'Logo CLB' : 'Ảnh bìa CLB'} value={values[key]} disabled={busy || uncertain || uploading} onBusyChange={setUploading} onChange={url => setValues(v => ({ ...v, [key]: url }))} />)}
         {(values.logo_url || values.cover_url) && (
           <div className="ps-preview">
@@ -188,10 +183,7 @@ export function NewClubRequest({ token }: { token: string }) {
           </p>
         )}
         <div className="ps-form-actions">
-          <span>
-            Đề nghị bị từ chối được giữ làm lịch sử. Lần sau bạn tạo đề nghị
-            mới.
-          </span>
+
           <button
             className="ps-primary"
             type="submit"

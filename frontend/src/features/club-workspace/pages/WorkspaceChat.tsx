@@ -160,7 +160,7 @@ function ChannelChat({ channel }: { channel: ClubChannel }) {
       const known = new Set(itemsRef.current.map(item => item.message_id));
       const follow = !history.current || history.current.scrollHeight - history.current.scrollTop - history.current.clientHeight < 100;
       try {
-        const result = await workspaceRequest<ChannelHistory>(token, clubId, path, { signal: controller.signal });
+        const result = await channelRequest<ChannelHistory>(socket, 'channel:history', {});
         if (!valid(run)) return;
         accept(result.items);
         markRead(result.items.at(-1));
@@ -169,7 +169,7 @@ function ChannelChat({ channel }: { channel: ClubChannel }) {
         let page = result;
         const refreshed = new Set(result.items.map(item => item.message_id));
         while (known.size && page.hasMore && page.cursor && !page.items.some(item => known.has(item.message_id))) {
-          page = await workspaceRequest<ChannelHistory>(token, clubId, `${path}?${new URLSearchParams(page.cursor)}`, { signal: controller.signal });
+          page = await channelRequest<ChannelHistory>(socket, 'channel:history', page.cursor);
           if (!valid(run)) return;
           accept(page.items);
           for (const item of page.items) refreshed.add(item.message_id);
@@ -177,8 +177,8 @@ function ChannelChat({ channel }: { channel: ClubChannel }) {
         // Edits and recalls can affect pages already loaded above the latest messages.
         const olderIds = [...known].filter(id => !refreshed.has(id));
         for (let offset = 0; offset < olderIds.length; offset += 50) {
-          const query = new URLSearchParams({ ids: olderIds.slice(offset, offset + 50).join(',') });
-          const updates = await workspaceRequest<ChannelHistory>(token, clubId, `${path}?${query}`, { signal: controller.signal });
+          const query = { ids: olderIds.slice(offset, offset + 50).join(',') };
+          const updates = await channelRequest<ChannelHistory>(socket, 'channel:history', query);
           if (!valid(run)) return;
           accept(updates.items);
         }
@@ -214,18 +214,23 @@ function ChannelChat({ channel }: { channel: ClubChannel }) {
     });
     socket.on('channel:revoked', (event: { message: string }) => revoke(event.message));
     socket.connect();
-    // Also reconcile saved messages when the socket looks connected but misses a broadcast.
-    const reconciliation = window.setInterval(() => {
-      if (!document.hidden) void synchronize(true);
-    }, 3000);
-    return () => { window.clearInterval(reconciliation); generation++; controller.abort(); socket.removeAllListeners(); socket.disconnect(); socketRef.current = null; };
+    const resume = () => {
+      if (socket.connected && !document.hidden) void synchronize(true);
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('focus', resume);
+    return () => {
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('focus', resume);
+      generation++; controller.abort(); socket.removeAllListeners(); socket.disconnect(); socketRef.current = null; };
   }, [token, clubId, path, channel.channel_id, refresh, accept, markRead]);
 
   async function older() {
     if (!cursor || olderBusy) return;
     setOlderBusy(true);
     try {
-      const result = await workspaceRequest<ChannelHistory>(token, clubId, `${path}?${new URLSearchParams(cursor)}`);
+      if (!socketRef.current) return;
+      const result = await channelRequest<ChannelHistory>(socketRef.current, 'channel:history', cursor);
       accept(result.items); setCursor(result.cursor); setHasMore(result.hasMore);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Chưa tải được tin nhắn cũ.'); }
     finally { setOlderBusy(false); }

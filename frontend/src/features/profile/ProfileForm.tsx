@@ -1,3 +1,4 @@
+import { AvatarEditor } from "./AvatarEditor";
 import { UniCircleLogo } from "../../shared/components/UniCircleLogo";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { accountRequest } from "../../shared/api/account-http";
@@ -24,6 +25,7 @@ export function ProfileForm({
   onComplete?: () => void;
   onLogout?: () => void;
 }) {
+  const [photoStep, setPhotoStep] = useState(false);
   const [profile, setProfile] = useState<StudentProfile>(emptyProfile);
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -84,7 +86,7 @@ export function ProfileForm({
       setProfile(saved);
       setBaseline(JSON.stringify(saved));
       setMessage("Đã lưu hồ sơ sinh viên.");
-      if (onboarding) onComplete?.();
+      if (onboarding) setPhotoStep(true);
     } catch (cause) {
       if (controller.signal.aborted) return;
       setError(
@@ -107,98 +109,103 @@ export function ProfileForm({
           </button>
         </header>
       )}
-      <div className="pf-intro">
-        {onboarding ? (
-          <h1>
-            Một chút về bạn,
-            <br />
-            để kết nối đúng hơn.
-          </h1>
-        ) : (
-          <h2>Thông tin sinh viên</h2>
-        )}
-        <p>
-          {onboarding
-            ? "Hoàn thiện hồ sơ để bắt đầu sử dụng tài khoản. Lần sau bạn có thể cập nhật tại Không gian của tôi."
-            : "Thông tin dùng khi đăng ký hoạt động và tham gia cộng đồng."}
-        </p>
-      </div>
-      {!loaded ? (
-        <div className="pf-feedback">
-          {error ? (
-            <>
-              <p role="alert">{error}</p>
-              <button onClick={() => setAttempt((n) => n + 1)}>
-                Thử tải lại hồ sơ
-              </button>
-            </>
-          ) : (
-            <p role="status">Đang kiểm tra hồ sơ sinh viên…</p>
-          )}
-        </div>
+      {photoStep ? (
+        <AvatarEditor token={token} finish={onComplete} />
       ) : (
-        <form onSubmit={save} aria-busy={saving}>
-          <div className="pf-fields">
-            {profileFields.map((field) => (
-              <label key={field.key}>
-                {field.label}
-                {field.required && <span aria-hidden="true"> *</span>}
-                {field.key === "bio" ? (
-                  <textarea
-                    aria-label={field.label}
-                    maxLength={field.limit}
-                    value={profile.bio}
-                    disabled={saving}
-                    onChange={(e) => {
-                      setProfile((p) => ({ ...p, bio: e.target.value }));
-                      setMessage("");
-                    }}
-                  />
-                ) : (
-                  <input
-                    aria-label={field.label}
-                    required={field.required}
-                    maxLength={field.limit}
-                    type={field.key === "phone" ? "tel" : "text"}
-                    value={profile[field.key]}
-                    disabled={saving}
-                    onChange={(e) => {
-                      setProfile((p) => ({
-                        ...p,
-                        [field.key]: e.target.value,
-                      }));
-                      setMessage("");
-                    }}
-                  />
-                )}
-              </label>
-            ))}
-          </div>
-          <p className="pf-hint">
-            Các trường có dấu * là bắt buộc. Điện thoại và giới thiệu có thể bổ
-            sung sau.
-          </p>
-          {error && (
-            <p className="pf-error" role="alert">
-              {error}
-            </p>
+        <>
+          {onboarding ? (
+            <div className="pf-intro">
+              <h1>
+                Một chút về bạn,
+                <br />
+                để kết nối đúng hơn.
+              </h1>
+
+            </div>
+          ) : (
+            loaded && <AvatarEditor token={token} />
           )}
-          {message && (
-            <p className="pf-success" role="status">
-              {message}
-            </p>
+          {!loaded ? (
+            <div className="pf-feedback">
+              {error ? (
+                <>
+                  <p role="alert">{error}</p>
+                  <button onClick={() => setAttempt((n) => n + 1)}>
+                    Thử tải lại hồ sơ
+                  </button>
+                </>
+              ) : (
+                <p role="status">Đang kiểm tra hồ sơ sinh viên…</p>
+              )}
+            </div>
+          ) : (
+            <form onSubmit={save} aria-busy={saving}>
+              <div className="pf-fields">
+                {profileFields.map((field) => (
+                  <label key={field.key}>
+                    {field.label}
+                    {field.required && <span aria-hidden="true"> *</span>}
+                    {field.key === "bio" ? (
+                      <textarea
+                        aria-label={field.label}
+                        maxLength={field.limit}
+                        value={profile.bio}
+                        disabled={saving}
+                        onChange={(e) => {
+                          setProfile((p) => ({ ...p, bio: e.target.value }));
+                          setMessage("");
+                        }}
+                      />
+                    ) : (
+                      <input
+                        aria-label={field.label}
+                        required={field.required}
+                        maxLength={field.limit}
+                        type={field.key === "phone" ? "tel" : "text"}
+                        value={profile[field.key]}
+                        disabled={saving}
+                        onChange={(e) => {
+                          setProfile((p) => ({
+                            ...p,
+                            [field.key]: e.target.value,
+                          }));
+                          setMessage("");
+                        }}
+                      />
+                    )}
+                  </label>
+                ))}
+              </div>
+              <p className="pf-hint">
+                Các trường có dấu * là bắt buộc. Điện thoại và giới thiệu có thể
+                bổ sung sau.
+              </p>
+              {error && (
+                <p className="pf-error" role="alert">
+                  {error}
+                </p>
+              )}
+              {message && (
+                <p className="pf-success" role="status">
+                  {message}
+                </p>
+              )}
+              <div className="pf-actions">
+                <span>
+                  {dirty
+                    ? "Bạn có thay đổi chưa lưu."
+                    : "Thông tin được lưu theo tài khoản của bạn."}
+                </span>
+                <button
+                  type="submit"
+                  disabled={saving || (!onboarding && !dirty)}
+                >
+                  {saving ? "Đang lưu…" : "Lưu hồ sơ"}
+                </button>
+              </div>
+            </form>
           )}
-          <div className="pf-actions">
-            <span>
-              {dirty
-                ? "Bạn có thay đổi chưa lưu."
-                : "Thông tin được lưu theo tài khoản của bạn."}
-            </span>
-            <button type="submit" disabled={saving || (!onboarding && !dirty)}>
-              {saving ? "Đang lưu…" : "Lưu hồ sơ"}
-            </button>
-          </div>
-        </form>
+        </>
       )}
     </section>
   );

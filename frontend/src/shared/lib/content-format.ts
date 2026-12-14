@@ -46,3 +46,19 @@ export function publicTime(value?: string | null) {
   if (!value || !Number.isFinite(Date.parse(value))) return '';
   return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
 }
+
+/** Keep the organizer in its own field when it is repeated in a headline. */
+export function activityTitle(title = "", club?: string | null) {
+  if (!club) return title;
+  const name = club.trim().toLocaleLowerCase("vi");
+  const text = title.trim();
+  const lower = text.toLocaleLowerCase("vi");
+  if (!name || lower === name) return title;
+  if (lower.startsWith(name) && /^[\s:–—|-]/.test(text.slice(name.length))) {
+    const rest = text.slice(name.length).replace(/^[\s:–—|-]+/, "");
+    return rest ? rest.charAt(0).toLocaleUpperCase("vi") + rest.slice(1) : title;
+  }
+  if (lower.endsWith(name) && /[\s:–—|-]$/.test(text.slice(0, -name.length)))
+    return text.slice(0, -name.length).replace(/[\s:–—|-]+$/, "") || title;
+  return title;
+}

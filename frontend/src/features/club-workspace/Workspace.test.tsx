@@ -19,6 +19,11 @@ vi.mock('./services/channel-socket', async importOriginal => {
       removeAllListeners() { handlers.clear(); },
       timeout() { return this; },
       async emitWithAck(event: string, body: unknown) {
+        if (event === 'channel:history') {
+          const query = new URLSearchParams(body as Record<string, string>).toString();
+          const response = await fetch(`/api/workspace/${clubId}/channels/${channelId}/messages${query ? '?' + query : ''}`);
+          return { ok: response.ok, data: await response.json() };
+        }
         if (event !== 'channel:send') throw new Error('Unexpected socket event');
         const response = await fetch(`/api/workspace/${clubId}/channels/${channelId}/messages`, { method: 'POST', body: JSON.stringify(body) });
         return { ok: response.ok, data: await response.json() };
@@ -336,7 +341,7 @@ it('receives pushed messages immediately and retains the draft while disconnecte
   expect((field as HTMLTextAreaElement).disabled).toBe(true);
 });
 
-it('shows a message saved by another client even when its socket event is lost', async () => {
+it('recovers a missed socket message on focus without periodic history requests', async () => {
   const messages: ChannelMessage[] = [];
   fixture([], messages);
   history.replaceState(null, '', '/workspace/beta/channels/general');
@@ -352,7 +357,14 @@ it('shows a message saved by another client even when its socket event is lost',
   };
   messages.push(item);
   expect(screen.queryByText(item.content)).toBeNull();
-  expect(await screen.findByText(item.content, {}, { timeout: 4200 })).toBeTruthy();
+  const ack = vi.spyOn(socket, 'emitWithAck');
+  vi.useFakeTimers();
+  await act(async () => vi.advanceTimersByTimeAsync(6000));
+  expect(ack).not.toHaveBeenCalledWith('channel:history', expect.anything());
+  vi.useRealTimers();
+  await act(async () => { window.dispatchEvent(new Event('focus')); });
+  expect(ack).toHaveBeenCalledWith('channel:history', {});
+  expect(await screen.findByText(item.content)).toBeTruthy();
   await act(async () => socket.receive('channel:message', item));
   expect(screen.getAllByText(item.content)).toHaveLength(1);
 });
