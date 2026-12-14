@@ -1,0 +1,26 @@
+---
+title: Đổi lịch phỏng vấn và dữ liệu CLB
+description: Trưởng ban quản lý ca và ứng viên xin đổi lịch.
+---
+
+## Thông tin phiên
+
+2026-12-13-01 · Codex · Phase 04 In Progress · Completed. Không có giờ bắt đầu. Kết thúc 2026-12-13T19:11:17+07:00.
+
+## Mục tiêu và kết quả
+
+CLB xếp lịch sau khi nhận đơn. Ứng viên xin đổi và giữ lịch đến khi có quyết định. Người mở ca có thể thay ứng viên, chuyển ca hoặc hủy. Kiểm tra mã phiên để tránh sửa nhầm lịch cũ.
+
+- Backend trong `backend/src/recruitment` gồm interviews.ts và recruitment.controller.ts. Giao diện trong `frontend/src/features/recruitment` gồm Interviews.tsx, recruitment.css và Recruitment.test.tsx.
+- Áp dụng `supabase/migrations/202612130001_interview_changes.sql` trên Supabase. Chạy `node scripts/seed-community-202612.mjs --apply` hai lần để kiểm tra tránh trùng. Thêm 9 CLB mô phỏng, 108 hoạt động, 200 hồ sơ không có đăng nhập và 3 đợt tuyển đến hết 30/12/2026.
+- Lưu trữ riêng sáu CLB đã xác nhận để giữ lịch sử. Còn 20 CLB và 115 hoạt động công khai. Cập nhật README, CODE_FLOW và tài liệu phase.
+
+## Kiểm tra
+
+- Frontend typecheck, backend build, Recruitment.test.tsx (14) và node --test backend/test/interviews.test.cjs (3) đạt.
+- PGlite cục bộ đạt các bước xin đổi, chuyển, thay, hủy và kiểm tra phiên cũ. Trình duyệt với API mô phỏng đạt mở chỉnh sửa và gửi yêu cầu ở giao diện hẹp.
+- Trên Supabase đọc được phiên bản 2 ở cả ba đợt, tạo và hủy ca trống trong giao dịch hoàn tác thành công.
+
+## Bước tiếp theo
+
+Kiểm thử xuyên suốt bằng hai tài khoản đăng nhập được khi triển khai ứng dụng. Hồ sơ mô phỏng không có thông tin đăng nhập.

@@ -1,0 +1,32 @@
+---
+title: Đồng bộ danh sách đơn ứng tuyển
+description: Dùng chung điều khiển hiển thị và đếm đơn theo trạng thái.
+---
+
+## Thông tin phiên
+2026-12-14-02 · Codex · Phase 04 · Completed · In Progress. Không có dữ liệu bắt đầu. Kết thúc 2026-12-14T12:25:09+07:00.
+
+## Mục tiêu và phạm vi được giao
+Đồng bộ đơn ứng tuyển cá nhân với hoạt động đã đăng ký.
+
+## Công việc hoàn thành
+Trong frontend/src/features, personal/components/PersonalListControls.tsx dùng chung cho personal/pages/PersonalLists.tsx và recruitment/PublicRecruitment.tsx. Bỏ ghi đè khoảng cách trong personal/personal-layout.css. backend/src/recruitment/recruitment.service.ts lọc trước phân trang và trả bộ đếm. Bổ sung backend/test/recruitment.test.cjs.
+
+## Kiểm tra
+- npm --workspace frontend test -- features/personal Recruitment.test.tsx đạt 15. node --test backend/test/recruitment.test.cjs đạt 14.
+- Build backend và kiểm tra kiểu frontend đạt. git diff --check đạt.
+- Trình duyệt mô phỏng 1280 và 360 px đạt khi đổi chế độ và lọc mục trống.
+
+## Quyết định và lý do
+Lịch hiển thị ngày nộp. Đơn đang phỏng vấn vẫn chờ quyết định.
+
+## Blocker và việc chưa hoàn thành
+Chưa thử tài khoản thật vì dùng dữ liệu mô phỏng để kiểm soát trạng thái.
+
+## Bước tiếp theo
+Khi triển khai, đối chiếu số đơn trên tài khoản có nhiều trang.
+
+## Checklist đóng phiên
+- [x] Phase và master plan
+- [x] Session log, changelog và CODE_FLOW
+- [x] Đăng ký docs.json

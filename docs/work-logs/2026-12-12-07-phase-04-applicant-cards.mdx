@@ -1,0 +1,31 @@
+---
+title: Đồng bộ danh sách hồ sơ và nội dung CLB
+description: Dùng thẻ của workspace và biên soạn nội dung minh họa.
+---
+
+## Thông tin phiên
+
+2026-12-12-07, Codex, Phase 04 In Progress. Giao diện Completed, xuất bản nội dung Partial. Không có giờ bắt đầu chính xác. Kết thúc 2026-12-12T13:06:50+07:00.
+
+## Mục tiêu và công việc hoàn thành
+
+Đồng bộ danh sách ứng viên với thẻ đợt tuyển, thanh lọc và phân trang. Nút duyệt, từ chối và chi tiết xuống hàng khi thiếu chỗ. Soạn lại ba giới thiệu, giữ bài tập tự viết và bỏ dòng dẫn nguồn khỏi văn bản bộ dữ liệu tháng 12.
+
+## Tệp thay đổi
+
+WorkspaceRecruitment.tsx, recruitment.css, Recruitment.test.tsx, scripts/seed-hust-public.mjs, data/hust-clubs-202612.json và tài liệu guest-mode, phase, master plan, nhật ký, changelog và docs.json.
+
+## Kiểm tra và giới hạn
+
+- npm --workspace frontend run typecheck và npm --workspace frontend test -- Recruitment.test.tsx đạt 13/13.
+- Chrome đọc danh sách thật ở 375, 768, 960, 1280, 1370, 1536 px. Không tràn ngang. Mở được hồ sơ. Không duyệt hoặc từ chối đơn thật.
+- node scripts/seed-hust-public.mjs --clubs-202612 chạy thử đạt. Cập nhật và xuất bản lại ba bài trên Supabase. Đối chiếu view công khai đạt ba bài. Chủ nhiệm không có quyền duyệt thay đổi hồ sơ CLB. Ba bản mô tả đã lưu ở trạng thái pending.
+
+## Bước tiếp theo
+
+Quản trị viên nền tảng xem xét ba yêu cầu đổi mô tả. Kiểm tra lại public_clubs sau khi duyệt.
+
+## Checklist đóng phiên
+
+- [x] Cập nhật kế hoạch và tài liệu
+- [x] Đăng ký trang, ghi giới hạn kiểm tra

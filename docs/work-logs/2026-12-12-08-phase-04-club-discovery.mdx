@@ -1,0 +1,32 @@
+---
+title: Khám phá CLB và khoảng cách hồ sơ
+description: Danh mục theo sở thích, trang CLB có sự kiện và chủ nhiệm.
+---
+
+## Thông tin phiên
+
+2026-12-12-08, Codex, Completed. Phase 04 In Progress. Không có giờ bắt đầu chính xác. Kết thúc 2026-12-12T13:29:46+07:00.
+
+## Mục tiêu và kết quả
+
+Dùng bố cục tham khảo Meetup, thêm bộ lọc trực tiếp, thẻ bấm được, điều hướng theo mục, chủ nhiệm đang hoạt động và sự kiện riêng từng CLB. Tách thanh lọc hồ sơ 32 px và các thẻ 24 px.
+
+## Tệp thay đổi
+
+Discovery gồm CollectionPage, ClubCategoryFilter, PublicContent, ClubProfile, types, club-directory.css và club-profile.css. Recruitment gồm WorkspaceRecruitment và recruitment.css. Backend public-content.service.ts và public-content.test.cjs. Tài liệu guest-mode, phase, kế hoạch, nhật ký, changelog và điều hướng.
+
+## Kiểm tra và giới hạn
+
+- npm --workspace frontend run typecheck đạt. npm --workspace frontend test -- discovery Recruitment.test.tsx đạt 19/19. npm --workspace backend run build và node --test backend/test/public-content.test.cjs đạt 13/13.
+- Chrome với GET thật trên GVC và HUROS. Tìm kiếm, lọc, quay lại, xóa lọc và chuyển đến sự kiện. Không tràn ở 375, 812, 1280 px. Lighthouse accessibility danh sách và HUROS đạt 100.
+- Nhân đôi thẻ hồ sơ trong DOM để đo khoảng cách ở 375, 1280, 1920 px. Không thay đổi DB hoặc thử thao tác ghi vì phạm vi hiển thị.
+- Điều hướng tài liệu còn thiếu 11 đích cũ.
+
+## Bước tiếp theo
+
+Kiểm tra tên và avatar khi CLB có chủ nhiệm chính thức thay tài khoản mẫu.
+
+## Checklist đóng phiên
+
+- [x] Đăng ký trang và cập nhật tài liệu
+- [x] Ghi kiểm tra và giới hạn

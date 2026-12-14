@@ -1,0 +1,35 @@
+---
+title: Trang CLB, bài viết HUST và lịch phỏng vấn
+description: Hồ sơ công khai gọn hơn và thao tác quản lý ca.
+---
+
+## Thông tin phiên
+
+2026-12-12-05, Codex, Completed. Phase 04 In Progress. Không có giờ bắt đầu chính xác. Kết thúc 2026-12-12T12:57:43+07:00.
+
+## Mục tiêu và công việc hoàn thành
+
+Hiển thị slogan từ summary, nút quan tâm, ba bài và ba đợt tuyển gần nhất. Thêm bài gợi ý khi chưa có bài. Ẩn nhãn lọc ngày và ghi chú múi giờ, đổi Gỡ ca thành Xóa, tăng khoảng cách danh sách hồ sơ.
+
+## Tệp thay đổi
+
+- Discovery gồm PublicDetailPage, ClubProfile, club-profile.css, PublicContent và personal/AccountAction.
+- Recruitment gồm PublicRecruitment, Interviews, recruitment.css và Recruitment.test.
+- Backend public-content controller, service và test/public-content.test.cjs.
+- scripts/seed-hust-public.mjs, data/hust-clubs-202612.json, frontend/public/images/hust/gvc.png và tài liệu guest-mode, phase, master plan, changelog, nhật ký và điều hướng, README.
+
+## Kiểm tra và quyết định
+
+- npm --workspace frontend run typecheck và npm --workspace frontend test -- discovery personal Recruitment.test.tsx đạt 20/20. npm --workspace backend run build và node --test backend/test/public-content.test.cjs đạt 11/11.
+- Chrome 375, 812 và 1280 px trên GVC, sáng và tối. Lighthouse accessibility 100. Fixture bốn đợt hiện ba và bài gợi ý khi trống.
+- node scripts/seed-hust-public.mjs chạy thử cả hai bộ. Ghi thật với --clubs-202612 --apply bằng chủ dữ liệu mẫu HUST cũ, xác nhận ba CLB và ba bài trong view công khai, thêm ba liên kết danh mục riêng. GET bài theo từng CLB trả đúng một bài.
+- Không tạo đợt tuyển giả, không gửi đơn hoặc xóa ca thật. Điều hướng còn 11 đích cũ thiếu tệp.
+
+## Bước tiếp theo
+
+Kiểm tra quy trình nộp đơn khi CLB mở tuyển.
+
+## Checklist đóng phiên
+
+- [x] Cập nhật phase và tài liệu
+- [x] Đăng ký trang và ghi giới hạn kiểm tra

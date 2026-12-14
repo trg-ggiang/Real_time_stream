@@ -1,0 +1,51 @@
+---
+title: Xếp lịch phỏng vấn theo ban
+description: Ghép ứng viên với ca trống và tạo phòng họp riêng.
+---
+
+## Thông tin phiên
+
+- Session ID 2026-12-12-01
+- Không có thời điểm bắt đầu chính xác. Kết thúc 2026-12-12T10:35:42+07:00
+- Codex, Phase 04, Completed. Phase In Progress.
+
+## Mục tiêu và phạm vi
+
+Xếp lịch theo giờ rảnh trong giao diện tuyển thành viên hiện có.
+
+## Công việc hoàn thành
+
+- Backend trong `backend/src/recruitment` gồm interviews.ts, recruitment.controller.ts và recruitment.service.ts. Kiểm thử tại `backend/test/interviews.test.cjs`.
+- `supabase/migrations/202612120001_interviews.sql` lưu ca và lựa chọn, kiểm tra quyền và tạo phiên họp trong giao dịch.
+- Frontend trong `frontend/src/features/recruitment` gồm Interviews.tsx, WorkspaceRecruitment.tsx, PublicRecruitment.tsx, recruitment.css và Recruitment.test.tsx.
+- README.md, CODE_FLOW.md, kế hoạch Phase 04, master plan, session log, changelog và docs.json.
+
+## Kiểm tra
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| npm --workspace backend run build | Passed |
+| node --test backend/test/interviews.test.cjs | Passed 3/3 |
+| npm --workspace frontend run typecheck | Passed |
+| npm --workspace frontend test -- Recruitment.test.tsx | Passed 11/11 |
+| PGlite với bảng nền giả lập | Passed quyền, trùng ca, hoàn tác, tạo phòng, giới hạn dữ liệu |
+| Chrome với API giả lập | Passed sáng 1080 px, tối 375 px và lưu giờ rảnh 375 px. Lighthouse accessibility 100 trên fixture ứng viên |
+| Supabase thật và LiveKit hai thiết bị | Skipped vì chưa triển khai migration trên dịch vụ thật |
+
+## Quyết định và lý do
+
+Ghép cặp cực đại theo ban, xét trước hồ sơ ít lựa chọn. Ca 20 phút đồng bộ để kiểm tra trùng giờ. Phòng cá nhân cho phép ứng viên tham gia trước khi kết nạp.
+
+## Blocker và việc chưa hoàn thành
+
+Chưa kiểm tra schema thật, chưa có đổi ca đã chốt hoặc điều phối hàng chờ trực tiếp.
+
+## Bước tiếp theo
+
+Áp dụng migration trên staging và thử một lượt từ đăng ký giờ rảnh đến vào phòng bằng hai tài khoản.
+
+## Checklist đóng phiên
+
+- [x] Cập nhật phase và master plan
+- [x] Cập nhật nhật ký, changelog và hướng dẫn
+- [x] Đăng ký trang và ghi giới hạn kiểm thử

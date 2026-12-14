@@ -1,7 +1,0 @@
-{
-  "checks": 45,
-  "failures": [],
-  "visualFailures": [],
-  "writes": 3,
-  "liveWrites": 0
-}

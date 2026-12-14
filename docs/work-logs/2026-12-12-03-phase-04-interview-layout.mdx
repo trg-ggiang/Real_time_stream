@@ -1,0 +1,32 @@
+---
+title: Tinh gọn lịch phỏng vấn và kiểm tra chi tiết đơn
+description: Căn đều biểu mẫu, giữ lịch mở khi tải đơn và kiểm tra đường dẫn hồ sơ.
+---
+
+## Thông tin phiên
+
+2026-12-12-03, Codex, Phase 04 In Progress. Giao diện Completed, điều tra lỗi xem đơn Partial. Không có giờ bắt đầu chính xác. Kết thúc 2026-12-12T12:27:53+07:00
+
+## Mục tiêu và công việc hoàn thành
+
+Bỏ nút làm mới, dự báo số ca, thống kê ứng viên chưa xếp và số đơn. Căn đều ô 48 px, nhóm nút hành động. Giữ lịch mở khi danh sách tải xong.
+Thay đổi Interviews.tsx, WorkspaceRecruitment.tsx, recruitment.css và Recruitment.test.tsx trong frontend/src/features/recruitment, README.md và tài liệu Phase 04.
+
+## Kiểm tra
+
+- npm --workspace frontend run typecheck đạt. npm --workspace frontend test -- Recruitment.test.tsx đạt 12/12.
+- Chrome fixture sáng 1080 px và tối 375 px. Bốn ô cùng cao 48 px. Lighthouse accessibility fixture ứng viên 100.
+- API thật trả được hai đơn demo cho cả hai vai trò. Chrome với tài khoản trưởng ban mở hồ sơ trên desktop và mobile. Không duyệt đơn hay thay đổi lịch thật.
+
+## Quyết định và giới hạn
+
+Dùng CSS sẵn có. Khi thu gọn rồi mở lại, lịch lấy dữ liệu mới. Chưa tái hiện lỗi riêng của liên kết chi tiết trên hai đơn demo.
+
+## Bước tiếp theo
+
+Đối chiếu URL và triệu chứng cụ thể nếu lỗi còn xảy ra.
+
+## Checklist đóng phiên
+
+- [x] Cập nhật phase, master plan, nhật ký, changelog và hướng dẫn
+- [x] Đăng ký trang và ghi giới hạn xác minh

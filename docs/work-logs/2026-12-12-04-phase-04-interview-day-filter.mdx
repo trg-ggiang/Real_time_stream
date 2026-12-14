@@ -1,0 +1,28 @@
+---
+title: Lọc ca phỏng vấn theo ngày
+description: Bố trí lại trang quản lý đơn và nhóm ca theo giờ Việt Nam.
+---
+
+## Thông tin phiên
+
+2026-12-12-04, Codex, Completed. Phase 04 In Progress. Không có giờ bắt đầu chính xác. Kết thúc 2026-12-12T12:32:22+07:00.
+
+## Mục tiêu và công việc hoàn thành
+
+Tách hồ sơ và lịch, tăng khoảng trống, hiện tên người phỏng vấn, nhóm và lọc ca theo ngày Việt Nam. Bộ lọc chỉ áp dụng cho danh sách. Hộp xác nhận nêu rõ phạm vi xếp lịch toàn ban.
+Sửa Interviews.tsx, WorkspaceRecruitment.tsx, recruitment.css và Recruitment.test.tsx trong frontend/src/features/recruitment, README.md và tài liệu Phase 04.
+
+## Kiểm tra và giới hạn
+
+- npm --workspace frontend run typecheck đạt. npm --workspace frontend test -- Recruitment.test.tsx đạt 13/13, gồm ca qua ranh giới ngày UTC.
+- Chrome dữ liệu mô phỏng 1080 px sáng và 375 px tối, ô nhập cao 48 px. Lighthouse accessibility trang ứng viên 100.
+- Không gọi dịch vụ thật vì thay đổi chỉ ở giao diện. Điều hướng tài liệu còn thiếu đích cũ.
+
+## Bước tiếp theo
+
+Kiểm tra với lịch nhiều ngày của ban khi có dữ liệu thực.
+
+## Checklist đóng phiên
+
+- [x] Cập nhật hướng dẫn, phase, master plan, nhật ký và changelog
+- [x] Đăng ký nhật ký và ghi giới hạn kiểm tra

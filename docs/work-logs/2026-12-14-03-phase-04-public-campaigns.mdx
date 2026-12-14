@@ -1,0 +1,32 @@
+---
+title: Điều hướng tuyển thành viên
+description: Danh sách công khai theo thời gian nhận đơn.
+---
+
+## Thông tin phiên
+2026-12-14-03 · Codex · Phase 04 · Completed · In Progress. Không có dữ liệu bắt đầu. Kết thúc 2026-12-14T12:29:52+07:00.
+
+## Mục tiêu và phạm vi được giao
+Thêm Tuyển thành viên vào menu công khai và lọc đợt tuyển theo thời gian.
+
+## Công việc hoàn thành
+Trong frontend/src/features, discovery/DiscoveryApp.tsx và discovery/discovery-home.css cập nhật menu. recruitment/PublicRecruitment.tsx và recruitment/recruitment.css hiển thị ba bộ lọc. Trong backend/src/recruitment, recruitment.dto.ts, recruitment.controller.ts và recruitment.service.ts kiểm tra period và lọc trước phân trang. Thêm kiểm thử trong backend/test/recruitment.test.cjs.
+
+## Kiểm tra
+- npm --workspace frontend test -- features/discovery Recruitment.test.tsx đạt 20. node --test backend/test/recruitment.test.cjs đạt 15. Hai workspace build thành công trước điều chỉnh breakpoint. git diff --check đạt.
+- Trình duyệt mô phỏng 1280, 1024, 820 và 360 px mở trang, đổi bộ lọc, giữ CLB và về trang đầu.
+- Dịch vụ đọc Supabase trả 3 đang tuyển, 0 sắp mở, 11 đã kết thúc.
+
+## Quyết định và lý do
+Dùng effective_status để loại đợt quá hạn khỏi nhóm đang nhận đơn.
+
+## Blocker và việc chưa hoàn thành
+Chưa kiểm tra trên máy chủ triển khai vì chỉ chạy local.
+
+## Bước tiếp theo
+Khi triển khai hai workspace, kiểm tra menu công khai tại /recruitments.
+
+## Checklist đóng phiên
+- [x] Phase và master plan
+- [x] Session log, changelog và CODE_FLOW
+- [x] Đăng ký docs.json

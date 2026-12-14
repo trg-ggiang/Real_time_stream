@@ -1,0 +1,20 @@
+---
+title: Thông tin hoạt động và ảnh Supabase
+description: Hiển thị tên CLB, tải ảnh bìa và đơn giản hóa điều hướng.
+---
+
+## Thông tin phiên
+
+2026-12-13-03 · Codex · Phase 04 In Progress · Completed. Không có giờ bắt đầu. Kết thúc 2026-12-13T19:46:56+07:00.
+
+## Mục tiêu và kết quả
+
+- Bỏ hai nút trên DiscoveryHome, giữ tìm bằng Enter. Trang PublicDetailPage xếp thông tin theo chiều ngang. AccountAction không còn liên kết về đăng ký cá nhân.
+- Đổi tên hiển thị cho ba CLB thử nghiệm theo ID và tên cũ trong club-display.ts, discovery-api.ts, WorkspaceApp, PersonalLists và PublicRecruitment. Tên và hồ sơ duyệt CLB trong DB giữ nguyên. Chỉnh PublicContent và hai tệp CSS discovery, discovery-home.
+- Tải 135 ảnh vào app-images/community. Cập nhật scripts/seed-community-202612.mjs, README, public-content.service.ts và public-content.test.cjs. Bài viết và thẻ tuyển dùng ảnh CLB nếu chưa có ảnh. Khi cập nhật ảnh hoạt động, DB đưa về nháp. Khôi phục qua quy trình công bố với metadata trước đó, DB tự cập nhật thời điểm công bố.
+
+## Kiểm tra
+
+- Build backend và frontend đạt, Vite cảnh báo kích thước chunk. Typecheck frontend đạt, 21 kiểm thử frontend và 13 backend đạt. Chạy seed ở chế độ xem kế hoạch.
+- Đọc lại Supabase xác nhận 135 URL khớp ID và tệp tải xuống khớp nội dung gốc. Kiểm tra trang công khai trên localhost thấy 16 ảnh trang chủ, 12 ảnh mỗi trang đầu CLB và hoạt động tải được. Chi tiết hoạt động có 4 cột tại 1280 px, 2 cột tại 360 px. Tìm theo tên hiển thị đạt. Fixture xác nhận Enter điều hướng đúng.
+- Chưa thử đăng ký bằng tài khoản thật vì chỉ thay bố cục. Bước tiếp theo kiểm tra luồng đăng ký trên môi trường triển khai.
