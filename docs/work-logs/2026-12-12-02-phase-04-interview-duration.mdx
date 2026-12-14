@@ -1,0 +1,36 @@
+---
+title: Chọn thời lượng phỏng vấn
+description: Chia ca theo giờ bắt đầu và kết thúc.
+---
+
+## Thông tin phiên
+
+2026-12-12-02, Codex, Phase 04, Completed. Phase In Progress. Không có giờ bắt đầu chính xác. Kết thúc 2026-12-12T10:41:07+07:00
+
+## Mục tiêu và công việc hoàn thành
+
+Thay số ca bằng giờ kết thúc và thời lượng. Xem trước số ca, phút dư và hiển thị khoảng giờ. Kiểm tra trùng theo khoảng và tạo phiên đúng thời lượng.
+
+- frontend/src/features/recruitment gồm Interviews.tsx và Recruitment.test.tsx
+- backend/src/recruitment gồm interviews.ts và recruitment.service.ts, kiểm thử backend/test/interviews.test.cjs
+- supabase/migrations/202612120002_interview_duration.sql, README.md, CODE_FLOW.md và tài liệu Phase 04
+
+## Kiểm tra
+
+- npm --workspace backend run build và node --test backend/test/interviews.test.cjs đạt 3/3.
+- npm --workspace frontend run typecheck và npm --workspace frontend test -- Recruitment.test.tsx đạt 11/11 sau cập nhật nội dung xác nhận.
+- Chrome giả lập sáng và tối, 1080 và 375 px. Lighthouse accessibility 100 trên fixture ứng viên.
+- PostgreSQL PGlite với bảng nền giả lập đạt kiểm tra giờ chồng nhau, thời lượng phòng và hoàn tác.
+
+## Quyết định và giới hạn
+
+Giữ 20 phút cho lịch cũ. Chỉ tạo ca đủ thời lượng, tối đa 24 ca cùng ngày. Chưa chạy Supabase và LiveKit thật vì chưa triển khai migration lên dịch vụ.
+
+## Bước tiếp theo
+
+Kiểm tra nâng cấp lịch cũ và tham gia ca mới trên staging.
+
+## Checklist đóng phiên
+
+- [x] Cập nhật phase, master plan, nhật ký, changelog, hướng dẫn và navigation
+- [x] Ghi kiểm tra và giới hạn

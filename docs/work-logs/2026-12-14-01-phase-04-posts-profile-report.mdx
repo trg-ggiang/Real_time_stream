@@ -1,0 +1,53 @@
+---
+title: Bài viết, trang cá nhân và báo cáo
+description: Phân phối 200 bài cho 20 CLB và kiểm tra giao diện.
+---
+
+## Thông tin phiên
+
+- Session ID 2026-12-14-01
+- Không có dữ liệu bắt đầu. Kết thúc 2026-12-14T09:53:58+07:00
+- Codex · Phase 04 Application Foundation · Completed · In Progress
+
+## Mục tiêu và phạm vi được giao
+
+Đồng bộ năm trang cá nhân, sửa danh sách và chi tiết bài viết, bổ sung nội dung và cập nhật báo cáo LaTeX.
+
+## Công việc hoàn thành
+
+- Trong frontend/src/features, sửa personal/PersonalApp.tsx, personal/pages/PersonalLists.tsx, personal/personal-layout.css, recruitment/PublicRecruitment.tsx và recruitment/recruitment.css để đưa tiêu đề lên header và dùng chung danh sách.
+- Sửa discovery/pages/CollectionPage.tsx, PublicDetailPage.tsx, club-directory.css, discovery/components/PublicContent.tsx, discovery/discovery.css và guest/LegacyGuestArea.tsx. Các thẻ đồng cỡ và tên CLB nằm cuối bài.
+- backend/src/public-content/public-content.service.ts và backend/test/public-content.test.cjs xen kẽ CLB có bài đăng cùng phút trước khi phân trang.
+- scripts/community-posts-202612.json và scripts/seed-posts-202612.mjs thêm 150 bài công khai và 50 bài chờ duyệt.
+- output/report gồm bao-cao-unicircle.tex, PDF, use-case.png, README.md và unicircle-latex.zip.
+
+## Kiểm tra
+
+| Lệnh hoặc kiểm tra | Kết quả | Ghi chú |
+| --- | --- | --- |
+| npm --workspace frontend test -- features/personal features/profile features/discovery AuthApp.test.tsx Recruitment.test.tsx ImageUpload.test.tsx | Passed | 46 |
+| node --test backend/test/images.test.cjs backend/test/public-content.test.cjs backend/test/interviews.test.cjs | Passed | 22 |
+| npm --workspace frontend run build và npm --workspace backend run build | Passed | Vite cảnh báo kích thước gói |
+| Trình duyệt với tài khoản mô phỏng | Passed | 360 và 1280 px |
+| node scripts/seed-posts-202612.mjs --apply | Passed | Đọc lại Supabase đủ 150/50, chạy thử lại không thêm bài |
+| Dịch vụ công khai đọc Supabase | Passed | 24 bài khác nhau trên hai trang đầu |
+| tectonic --keep-logs bao-cao-unicircle.tex | Passed | 23 trang, ba luồng TikZ, ảnh UC gốc |
+| Đăng nhập thật | Skipped | Dùng tài khoản mô phỏng để kiểm tra giao diện |
+
+## Quyết định và lý do
+
+Tái sử dụng ảnh của từng CLB và ghi chú duyệt tự động cho nội dung mô phỏng. Giữ hồ sơ duyệt tên CLB.
+
+## Blocker và việc chưa hoàn thành
+
+Chưa triển khai ứng dụng lên máy chủ.
+
+## Bước tiếp theo
+
+Kiểm tra hàng đợi bài viết bằng tài khoản chủ nhiệm khi triển khai.
+
+## Checklist đóng phiên
+
+- [x] Cập nhật phase page và master plan
+- [x] Cập nhật session log, changelog và README
+- [x] Đăng ký trang mới trong docs.json

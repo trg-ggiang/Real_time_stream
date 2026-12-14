@@ -1,0 +1,25 @@
+---
+title: Ảnh đại diện và ảnh hoạt động
+description: Bổ sung ảnh hồ sơ tùy chọn, ảnh minh họa cộng đồng và tinh gọn giao diện.
+---
+
+## Thông tin phiên
+
+2026-12-13-02 · Codex · Phase 04 In Progress · Completed. Không có giờ bắt đầu. Kết thúc 2026-12-13T19:33:02+07:00.
+
+## Mục tiêu và kết quả
+
+- Cho phép xem trước, lưu hoặc bỏ qua ảnh sau khi lưu thông tin bắt buộc. Khi sửa hồ sơ, ảnh ở giữa phía trên và có nút đổi. Phiên đăng nhập nhận ảnh mới sau khi lưu.
+- Cập nhật `backend/src/media/images.controller.ts`, `backend/test/images.test.cjs`, `backend/src/public-content/public-content.service.ts`. Dùng lại dịch vụ ảnh và bộ chọn tệp, lưu ảnh vào thư mục riêng theo tài khoản xác thực.
+- Frontend thay đổi AuthApp và kiểm thử, ProfileForm, AvatarEditor và kiểm thử, profile.css, PersonalApp, PersonalLists, PublicRecruitment, DiscoveryApp, PublicContent, PublicDetailPage, ClubProfile, discovery.css, club-profile.css và content-format.ts. Rút gọn tiêu đề và mô tả trên các trang cá nhân. Cột lịch co theo nội dung.
+- Thêm 133 ảnh minh họa và trang ghi công trong `frontend/public/images/community`. Cập nhật `scripts/seed-community-202612.mjs` cho dữ liệu mới. Dùng ảnh CLB cho mục tuyển thành viên thiếu ảnh trên bảng tin.
+
+## Dữ liệu và quyết định
+
+Cập nhật ảnh cho 18 CLB và 115 hoạt động trên Supabase. Giữ ảnh SINNO, HBAC. Khi sửa ảnh, DB đưa hoạt động về bản nháp và xóa mốc duyệt cũ. Đã khôi phục công khai đúng các ID đã sửa qua pending_review, published, với mã chủ nhiệm hiện tại theo ràng buộc DB và ghi chú khôi phục tự động. Thời điểm duyệt và công bố đã thay đổi. Cần triển khai cả thư mục ảnh khi xuất bản frontend.
+
+## Kiểm tra và bước tiếp theo
+
+- Build backend, frontend và typecheck frontend đạt. Vite cảnh báo chunk lớn hơn 500 kB. Node test images và public-content đạt 18. Vitest nhóm profile, personal, discovery, AuthApp, Recruitment và ImageUpload đạt 46.
+- Trình duyệt dùng API giả ở 360 và 1280 px xác nhận ảnh giữa hồ sơ, xem trước JPG và tháng 12 không ngắt dòng.
+- Đọc lại public_clubs, public_club_activities xác nhận 20 và 115 ảnh khớp tệp. Chưa thay avatar tài khoản thật. Kiểm thử đăng ký, lưu avatar và đăng nhập lại với tài khoản chuyên kiểm thử sau triển khai.

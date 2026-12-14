@@ -1,0 +1,34 @@
+---
+title: Nội dung cộng đồng và thanh tìm kiếm
+description: Tên hiển thị, giới thiệu CLB và hoạt động, bộ lọc thời gian.
+---
+
+## Thông tin phiên
+2026-12-14-05 · Codex · Phase 04 · Completed · In Progress. Không có dữ liệu bắt đầu. Kết thúc 2026-12-14T12:58:17+07:00.
+
+## Mục tiêu và phạm vi được giao
+Đổi chín tên hiển thị, rút gọn giao diện, đồng bộ thanh lọc và mở rộng nội dung chi tiết.
+
+## Công việc hoàn thành
+- frontend/src/shared/lib/club-display.ts bổ sung tên hiển thị theo mã và tên gốc.
+- Trong frontend/src/features/discovery cập nhật DiscoveryApp, DiscoveryHome, CollectionPage, PublicDetailPage, PublicContent, discovery.css, discovery-home.css, club-directory.css, components/PeriodToolbar.tsx, services/discovery-api.ts và services/community-descriptions.json. Bỏ nút tìm CLB ở dải xanh.
+- Dùng chung thanh lọc trong recruitment/PublicRecruitment.tsx, sửa recruitment.css, rút gọn chữ phụ trong các trang cá nhân, quản trị, phòng họp, tuyển thành viên, hồ sơ, hỗ trợ và không gian CLB. Cập nhật GuestLanding.test.tsx và Recruitment.test.tsx.
+
+## Kiểm tra
+- npm --workspace frontend test đạt 222/222. npm --workspace frontend run build thành công với cảnh báo dung lượng gói.
+- Trình duyệt mô phỏng kiểm tra căn giữa, tên, lọc và tìm kiếm từ 360 tới 1280 px. Chi tiết mẫu tại 375 và 1280 px hiển thị 8 tới 12 dòng.
+- Đọc Supabase 20 CLB và 115 hoạt động. 135 bản mô tả khác nhau. Không ghi DB hay hồ sơ phê duyệt.
+
+## Quyết định và lý do
+Chỉ sử dụng nội dung biên soạn khi mô tả vẫn khớp dữ liệu gốc. Giữ cảnh báo và thông báo lỗi.
+
+## Blocker và việc chưa hoàn thành
+Chưa kiểm tra tài khoản thật hoặc triển khai. Mười một mục điều hướng tài liệu cũ thiếu tệp.
+
+## Bước tiếp theo
+Kiểm tra lại nội dung mô phỏng với đại diện CLB trước khi dùng ngoài môi trường thử nghiệm.
+
+## Checklist đóng phiên
+- [x] Phase và master plan
+- [x] Session log, changelog và CODE_FLOW
+- [x] Đăng ký docs.json

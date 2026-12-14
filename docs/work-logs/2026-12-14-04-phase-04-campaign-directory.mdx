@@ -1,0 +1,32 @@
+---
+title: Giao diện danh sách đợt tuyển
+description: Đồng bộ tìm kiếm và bố cục đợt tuyển với danh mục CLB.
+---
+
+## Thông tin phiên
+2026-12-14-04 · Codex · Phase 04 · Completed · In Progress. Không có dữ liệu bắt đầu. Kết thúc 2026-12-14T12:36:53+07:00.
+
+## Mục tiêu và phạm vi được giao
+Thiết kế lại danh sách đợt tuyển công khai theo mẫu hiện có.
+
+## Công việc hoàn thành
+frontend/src/features/recruitment/PublicRecruitment.tsx và recruitment.css dùng bố cục danh mục, tìm theo tiêu đề, hàng thông tin có ảnh, hai mốc nhận đơn và liên kết. backend/src/recruitment/recruitment.service.ts lấy ảnh CLB khi thiếu ảnh riêng. Thêm kiểm thử trong backend/test/recruitment.test.cjs.
+
+## Kiểm tra
+- npm --workspace frontend test -- features/discovery Recruitment.test.tsx đạt 20. node --test backend/test/recruitment.test.cjs đạt 16. Hai workspace build thành công trước chỉnh chiều cao ảnh. git diff --check đạt.
+- Trình duyệt mô phỏng từ 360 đến 1280 px kiểm tra giao diện sáng, tối, tìm kiếm và lọc. Lighthouse accessibility đạt 100 trên fixture.
+- Đọc Supabase qua dịch vụ, cả ba đợt đang mở có ảnh CLB. Không ghi DB.
+
+## Quyết định và lý do
+Ưu tiên bìa riêng. Ghép ảnh thiếu bằng một truy vấn theo mã CLB để tránh gọi riêng từng hàng.
+
+## Blocker và việc chưa hoàn thành
+Chưa thử trên máy chủ triển khai vì chỉ chạy local.
+
+## Bước tiếp theo
+Đối chiếu ảnh đợt tuyển sau khi cập nhật cả hai workspace trên máy chủ.
+
+## Checklist đóng phiên
+- [x] Phase và master plan
+- [x] Session log, changelog và CODE_FLOW
+- [x] Đăng ký docs.json
