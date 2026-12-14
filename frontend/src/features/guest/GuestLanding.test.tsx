@@ -5,15 +5,17 @@ import { GuestLanding } from './GuestLanding';
 import { safePublicUrl } from './public-content';
 
 afterEach(() => { cleanup(); history.replaceState(null, '', '/'); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-it('shows the signed-in student landing and opens meetings only on request', async () => {
+it('shows the signed-in student landing without the removed meeting shortcut', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ items: [], hasMore: false }) }));
   const onMeeting = vi.fn();
   render(<GuestLanding viewer={{ displayName: 'An' }} onMeeting={onMeeting} onLogout={vi.fn()} />);
   expect(screen.getByText('Sinh viên · An')).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'Đăng nhập' })).toBeNull();
   expect(onMeeting).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Cuộc họp' }));
-  expect(onMeeting).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByLabelText('Menu tài khoản của An'));
+  expect(screen.queryByRole('button', { name: 'Cuộc họp' })).toBeNull();
+  expect(screen.getByRole('link', { name: 'Trợ giúp và hỗ trợ' }).getAttribute('href')).toBe('/help');
+  expect(onMeeting).not.toHaveBeenCalled();
 });
 it('closes the landing header panels when clicking outside or pressing Escape', async () => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
@@ -57,7 +59,7 @@ it('retries public request failures and never turns failures into demo data', as
   vi.stubGlobal('fetch', fetchMock);
   render(<GuestLanding />);
   await screen.findByRole('alert');
-  fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+  fireEvent.click(await screen.findByRole('button',{name:'Thử lại'}));
   await screen.findByText(/Chưa có câu lạc bộ được công khai/);
   await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
 });
@@ -77,7 +79,7 @@ it('links public HTTP URLs without executing HTML or script schemes', async () =
   })));
   render(<GuestLanding />);
   fireEvent.click(await screen.findByRole('link', { name: 'Test club' }));
-  const link = await screen.findByRole('link', { name: 'https://example.com/club?q=1&lang=vi' });
+  const link = await screen.findByRole('link', { name: 'example.com' });
   expect(link.getAttribute('href')).toBe('https://example.com/club?q=1&lang=vi');
   expect(link.getAttribute('target')).toBe('_blank');
   expect(link.getAttribute('rel')).toBe('noopener noreferrer');
@@ -97,13 +99,11 @@ it('filters clubs by database interest and keeps the selection in the URL', asyn
   }));
   vi.stubGlobal('fetch', fetchMock);
   render(<GuestLanding />);
-  const category = await screen.findByLabelText('Loại CLB');
-  await waitFor(() => expect((category as HTMLSelectElement).disabled).toBe(false));
-  fireEvent.change(category, { target: { value: 'art-id' } });
+  const category = await screen.findByRole('button', { name: 'Nghệ thuật' });
+  fireEvent.click(category);
+  expect(category.getAttribute('aria-pressed')).toBe('true');
   await waitFor(() => expect(location.search).toContain('category=art-id'));
   expect(await screen.findByRole('link', { name: 'CLB Nghệ thuật' })).toBeTruthy();
   expect(screen.queryByRole('link', { name: 'CLB Thể thao' })).toBeNull();
   expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/clubs?page=1&limit=12&category=art-id'))).toBe(true);
-  fireEvent.click(screen.getByRole('button', { name: 'Xóa bộ lọc' }));
-  await waitFor(() => expect(location.search).toBe(''));
 });

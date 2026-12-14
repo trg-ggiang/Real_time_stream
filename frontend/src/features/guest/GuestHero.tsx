@@ -13,7 +13,7 @@ export function GuestHero() {
     <div className="guest-hero-copy">
       <p className="guest-overline">Cộng đồng sinh viên</p>
       <h1 id="guest-title">Tìm cộng đồng.<br /><span>Mở lối đam mê.</span></h1>
-      <p>Khám phá câu lạc bộ, tham gia hoạt động và gặp những người cùng sở thích.</p>
+
       <div className="guest-hero-actions"><a className="guest-primary" href="#guest-clubs">Khám phá CLB</a><a href="#guest-activities">Xem hoạt động</a></div>
     </div>
     <GuestHeroCarousel />

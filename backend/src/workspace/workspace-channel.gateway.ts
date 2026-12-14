@@ -8,7 +8,7 @@ import { parseChatDto } from '../chat/dto/chat.dto';
 import { UsersService } from '../users/users.service';
 import { profileIsComplete } from '../users/complete-profile.guard';
 import { WorkspaceChannels } from './workspace-channels.service';
-import { ChannelMessageDto } from './workspace-channels.controller';
+import { ChannelHistoryQuery, ChannelMessageDto } from './workspace-channels.controller';
 import { ChannelSavedEvent, WorkspaceChannelEvents } from './workspace-channel-events';
 
 class ChannelHandshake {
@@ -90,6 +90,19 @@ export class WorkspaceChannelGateway implements OnGatewayInit, OnGatewayConnecti
       } catch { this.revoke(peer); }
     }));
   }
+  @SubscribeMessage('channel:history')
+  async history(@ConnectedSocket() socket: Socket, @MessageBody() raw: unknown) {
+    try {
+      const identity = socket.data.identity as Identity;
+      if (!identity || identity.expiresAt <= Date.now()) throw new UnauthorizedException();
+      const query = await parseChatDto(ChannelHistoryQuery, raw);
+      await this.profile(identity.userId);
+      const data = await this.channels.history(identity.userId, identity.clubId, identity.channelId,
+        query.before, query.before_id, query.ids);
+      return { ok: true as const, data };
+    } catch (error) { return failure(error); }
+  }
+
   @SubscribeMessage('channel:send')
   async send(@ConnectedSocket() socket: Socket, @MessageBody() raw: unknown) {
     try {

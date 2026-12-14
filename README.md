@@ -10,9 +10,9 @@
 
 - **Khám phá** tại `/`, `/clubs`, `/activities`, `/posts`. Guest xem dữ liệu công khai. Quan tâm và đăng ký hoạt động cần đăng nhập.
 - **Tài khoản** yêu cầu hoàn thiện hồ sơ sau khi đăng ký hoặc khi đăng nhập bằng tài khoản còn thiếu hồ sơ. Sinh viên mặc định về `/`, admin về `/admin`, còn đích nội bộ hợp lệ được giữ. Trang `/me` chứa hồ sơ, theo dõi CLB, hoạt động đã đăng ký và lịch sử đề nghị thành lập CLB.
-- **Không gian sinh hoạt** tại `/workspace` có kênh Chung/kênh ban, chat lưu trên Supabase, quản lý thành viên/ban, nội dung và lịch họp gắn CLB.
+- **Không gian sinh hoạt** tại `/workspace` có kênh Chung và kênh ban, quản lý thành viên, nội dung và lịch họp gắn CLB. Chat kênh dùng Socket.IO, lưu trên Supabase và tải bù qua HTTP.
 - **Quản trị** tại `/admin` có danh sách CLB và quy trình duyệt hoặc từ chối đề nghị thành lập.
-- **Meeting** dùng LiveKit Cloud cho media, NestJS/Supabase cho phiên/quyền vào, Socket.IO cho chat theo phiên. Chat CLB là luồng riêng qua HTTP polling. Tuyển thành viên đã nối vào workspace; phỏng vấn chưa triển khai.
+- **Meeting** dùng LiveKit Cloud cho media, NestJS/Supabase cho phiên và quyền vào, Socket.IO cho chat theo phiên. Người đang họp có thể về Không gian CLB để nhắn tin và dùng Picture-in-Picture (PiP) trên trình duyệt hỗ trợ. Tuyển thành viên đã nối vào workspace. Đã có xếp lịch phỏng vấn theo ban. Xem hướng dẫn cuối trang.
 
 ## Cài đặt và cấu hình
 
@@ -65,6 +65,10 @@ Preview chạy cổng 4173 và dùng cùng API proxy khi `VITE_API_URL` để tr
 
 Chạy `npm run tunnel` ở root để build và mở Cloudflare Quick Tunnel tới frontend preview; script khởi động backend nếu chưa chạy. Gửi URL HTTPS được in cho nhóm thử nghiệm. Dừng bằng Ctrl+C hoặc `npm run tunnel:stop`. Giữ `VITE_API_URL=` trống. Đăng nhập để mở cuộc họp bằng mã hoặc vào qua workspace. Phòng cố định chỉ áp dụng cho luồng PoC. Xem [hướng dẫn tunnel](docs/modules/https-tunnel.mdx) về luồng, log và giới hạn.
 
+## Vừa họp vừa nhắn tin trong CLB
+
+Trong cuộc gọi, bấm **Về Không gian CLB** rồi mở kênh để nhắn tin. Thanh **Đang trong cuộc họp** có nút **Mở lại phòng** và **Rời cuộc họp**. Muốn giữ video nổi khi nhắn tin hoặc chuyển tab, bấm **Picture-in-Picture** từ phòng họp trước khi điều hướng. Chủ phòng, điều hành và thành viên đều có thể chọn camera hoặc màn hình đang chia sẻ trên trình duyệt hỗ trợ. [Cách sử dụng và giới hạn](docs/modules/meeting-controls.mdx) · [Checklist hai thiết bị](docs/modules/https-tunnel.mdx).
+
 ## Tổ chức source
 
 - [Chat trong phiên họp](docs/modules/meeting-chat.mdx): cần session ongoing và member admitted/chưa removed; chọn cùng phiên trước khi join. Chat dùng bảng meeting_messages đã được nhóm áp dụng. Backend kiểm tra participant thực tế qua LiveKit; không tự tạo session/duyệt thành viên/ghi attendance. Restart backend trước khi chạy tunnel nếu backend cũ đang chạy.
@@ -100,7 +104,7 @@ Tham khảo [quy tắc gitignore](https://git-scm.com/docs/gitignore) và [xử 
 
 Bản SQL mở rộng CLB, tuyển dụng, kênh và thông báo được theo dõi trong [gói migration 17/11](output/unicircle-platform-migration-20261117/README.md). Thư mục `supabase/migrations/` ở root hiện chứa migration điều khiển và chat cuộc họp. Khi dựng môi trường mới, kiểm tra schema nền và preflight của gói trước khi áp dụng. Các bảng trong migration có thể phục vụ nghiệp vụ tương lai ngay cả khi ứng dụng chưa gọi chúng.
 
-Lượt rà gần nhất đạt **44 test backend và 94 test frontend**. Đã thử UI với API mô phỏng và kiểm tra chỉ đọc quyền kênh trên Supabase. Nghiệm thu ghi thật và LiveKit hai thiết bị vẫn còn. Xem [bàn giao workspace](docs/design/phase-04-club-workspace.md) để chọn việc cho phiên tiếp theo. [Tổng kết PoC](PHASE_05_SUMMARY.md) lưu lịch sử triển khai media ban đầu.
+Bản cập nhật dùng thanh trạng thái trong workspace và cửa sổ PiP đã được kiểm tra trên frontend. Ca media LiveKit Cloud trên hai thiết bị thật vẫn chờ nghiệm thu. [Kết quả kiểm thử](docs/work-logs/2026-11-25-01-phase-05-meeting-call-status.mdx) · [Bàn giao workspace](docs/design/phase-04-club-workspace.md) · [Tổng kết PoC](PHASE_05_SUMMARY.md).
 
 ## Loại câu lạc bộ — cập nhật 20/11/2026
 
@@ -132,3 +136,33 @@ Chưa áp dụng migration hoặc nghiệm thu ghi trên DB development thật.
 ## Thông báo CLB đã quan tâm — 21/11/2026
 
 Chạy migration `supabase/migrations/202611210001_followed_club_notifications.sql` sau các migration trưởng ban/tuyển thành viên, rồi restart backend. Người đã quan tâm nhận thông báo khi CLB đăng bài viết công khai, hoạt động hoặc đợt tuyển; bấm chuông để xem và mở chi tiết. Không gửi bù bài cũ. Migration chưa áp dụng lên Supabase thật; xem [work log](docs/work-logs/2026-11-21-02-phase-04-followed-club-notifications.mdx).
+
+
+## Trợ giúp và báo cáo sự cố
+
+Menu avatar mở `/help` và `/report-issue`. Người gửi xem lại báo cáo tại `/help/reports` và nhận xác nhận qua chuông thông báo. Admin xem nội dung tại `/admin/support-reports`. Áp dụng migration `supabase/migrations/202611300001_support_report_receipts.sql` trước khi chạy bản ứng dụng mới. [Hướng dẫn](docs/modules/help-support.mdx).
+
+## Vào phòng họp trước giờ — 28/11/2026
+
+Form lên lịch có tùy chọn trong Cài đặt nâng cao để vào phòng sớm tối đa 15 phút, mặc định tắt. Họp thường hoạt động với schema cũ. Để bật vào sớm trên môi trường development, áp dụng `supabase/migrations/202611280001_meeting_early_join.sql` để thêm cột `meetings.allow_early_join`, rồi restart backend. Migration chưa được áp dụng lên Supabase thật trong phiên này. [Work log](docs/work-logs/2026-11-28-01-phase-04-meeting-calendar-markers).
+
+## Xếp lịch phỏng vấn
+
+Áp dụng `supabase/migrations/202612120001_interviews.sql` rồi `supabase/migrations/202612120002_interview_duration.sql` rồi `supabase/migrations/202612130001_interview_changes.sql` sau các migration tuyển thành viên và meeting (gồm early join), sau đó triển khai backend và frontend cùng phiên bản.
+
+1. Trong Đơn ứng tuyển của đợt đang mở hoặc đã đóng nhận đơn, chủ nhiệm hoặc trưởng ban mở Lịch phỏng vấn và đăng ký ca của mình. Chọn giờ bắt đầu, giờ kết thúc cùng ngày theo giờ Việt Nam và thời lượng 10, 15, 20, 25, 30, 45 hoặc 60 phút. Mỗi lượt mở 1-24 ca trọn vẹn. Thời gian dư cuối buổi để trống.
+2. Sau khi nộp đơn, ứng viên chờ CLB xếp lịch. Mở chi tiết đơn để xem ca đã chốt và gửi yêu cầu đổi lịch. Lịch cũ vẫn có hiệu lực khi chờ xử lý.
+3. Chọn ngày trong mục Ca phỏng vấn để xem ca theo ngày Việt Nam. Xếp lịch tự động vẫn áp dụng cho tất cả các ngày của ban. Người quản lý mở Lịch phỏng vấn, chọn ban và xác nhận Xếp lịch tự động. Mỗi đơn được ghép tối đa một lần. Ca đã chốt được giữ nguyên. Chọn Chỉnh sửa trên ca của mình để đổi ứng viên, chuyển sang ca trống khác, từ chối yêu cầu hoặc hủy buổi phỏng vấn.
+4. Hai bên thu gọn rồi mở lại Lịch phỏng vấn để xem lịch mới và vào đúng phòng. Phòng dùng loại cá nhân có phòng chờ vì ứng viên chưa thuộc CLB. Duyệt đơn sau khi phỏng vấn. Quyết định kết nạp hoặc từ chối không tự hủy phòng.
+
+Hệ thống chỉ kiểm tra trùng giữa các ca phỏng vấn, chưa đồng bộ lịch họp khác hoặc lịch ngoài. Chưa có thông báo đẩy.
+
+## Ảnh hồ sơ và cộng đồng
+
+Sau khi lưu hồ sơ, người dùng có thể bỏ qua bước ảnh đại diện. Hồ sơ cá nhân dùng lại bộ chọn ảnh JPG, PNG, WebP tối đa 5 MB. API `POST /api/media/images/avatar` nhận trường `file` khi hồ sơ đã đủ thông tin, lưu vào thư mục avatars của bucket app-images và cập nhật users.avatar_url. Ảnh được truy cập công khai.
+
+Ảnh bìa công khai của CLB và hoạt động dùng URL Supabase Storage trong bucket công khai `app-images`, thư mục `community`. Chuẩn bị bucket cho phép JPG trước khi chạy seed trên dự án mới. Giữ thư mục `frontend/public/images/community` để có bản gốc cho seed và trang ghi công. Xem thông tin tác giả ở `/images/community/credits.html`. Khi cập nhật ảnh hoạt động đã công bố, kiểm tra lại trạng thái vì DB có thể đưa hoạt động về bản nháp.
+
+### Bài viết mô phỏng tháng 12/2026
+
+Chạy `node scripts/seed-posts-202612.mjs` từ thư mục gốc để kiểm tra với cấu hình Supabase trong `backend/.env`. Tham số `--apply` ghi dữ liệu. Bộ 200 bài đã được nạp vào dự án dùng chung.

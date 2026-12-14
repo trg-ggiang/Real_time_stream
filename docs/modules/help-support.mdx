@@ -1,0 +1,43 @@
+---
+title: Trợ giúp và báo cáo sự cố
+description: Hướng dẫn gửi báo cáo, nhận thông báo xác nhận và xem báo cáo trong trang quản trị.
+---
+
+## Cài đặt
+
+Áp dụng `supabase/migrations/202611300001_support_report_receipts.sql` trước khi chạy bản backend và frontend mới. Migration cần bảng `support_reports` từ `202611250001_support_reports.sql` và bảng `notifications` từ [gói mở rộng CLB](../../output/unicircle-platform-migration-20261117/README.md). Nếu đang dựng môi trường mới, chạy các migration theo thứ tự, gồm cả các migration thông báo trước đó. Nếu nâng cấp, chỉ chạy các migration còn thiếu.
+
+## Gửi và xem báo cáo
+
+Từ menu tài khoản, mở **Trợ giúp và hỗ trợ** (`/help`) hoặc **Báo cáo sự cố** (`/report-issue`). Khách xem được hướng dẫn. Gửi báo cáo và xem lịch sử cần đăng nhập.
+
+Form giữ nhóm sự cố, tiêu đề, mô tả, các bước lặp lại, đường dẫn trong uniCircle và mức độ ảnh hưởng. Sau khi gửi thành công, trang hiển thị mã báo cáo. Mở **Báo cáo của tôi** (`/help/reports`) để xem lại nội dung đã gửi.
+
+Mỗi báo cáo mới tạo một thông báo trong chuông của người gửi. Thông báo cảm ơn và cho biết đội ngũ uniCircle sẽ xem xét và khắc phục sự cố. Chọn **Xem chi tiết** để mở báo cáo tương ứng. Báo cáo và thông báo được lưu trong cùng một giao dịch. Nếu kết nối gián đoạn, gửi lại cùng bản nháp dùng cùng mã để tránh tạo thêm báo cáo hoặc thông báo.
+
+## Trang quản trị
+
+Vào **Quản trị → Báo cáo sự cố** (`/admin/support-reports`). Danh sách sắp từ mới đến cũ, hỗ trợ tìm theo tiêu đề, lọc theo nhóm sự cố và phân trang. **Xem chi tiết** mở nội dung và thông tin tài khoản gửi. Nhấn **Tải lại** để nhận danh sách mới.
+
+## API và quyền dữ liệu
+
+| API | Quyền |
+| --- | --- |
+| `POST /api/support/reports` | Tài khoản đăng nhập, tối đa 5 lần/phút/người gửi |
+| `GET /api/support/reports` | Báo cáo của chính người gọi |
+| `GET /api/support/reports/:id` | Báo cáo của chính người gọi |
+| `GET /api/admin/support-reports` | Admin |
+| `GET /api/admin/support-reports/:id` | Admin |
+
+Các GET trả private/no-store. NestJS lấy người gửi từ JWT và kiểm tra quyền đọc. DB cấp SELECT và INSERT cho service_role trên bảng báo cáo. Các báo cáo đã lưu vẫn đọc được sau khi nâng cấp. Thông báo xác nhận được tạo từ thời điểm áp dụng migration.
+
+## Kiểm tra
+
+```powershell
+npm test
+npm run typecheck
+npm run build
+node backend/test/support-db.cjs
+```
+
+Kiểm thử PostgreSQL tạm xác minh báo cáo cũ, thông báo gửi đúng người, chống trùng, đánh dấu đã đọc và hoàn tác báo cáo nếu lưu thông báo lỗi. Khi nghiệm thu trên development, gửi một báo cáo bằng tài khoản người dùng, mở thông báo xác nhận để xem chi tiết, rồi kiểm tra báo cáo đó trong trang quản trị.

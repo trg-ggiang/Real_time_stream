@@ -1,0 +1,29 @@
+﻿---
+title: Prevent dark scroll gaps
+description: Keep public-page overscroll white instead of exposing the dark application canvas.
+---
+
+## Session
+
+- Session ID: 2026-12-01-06
+- Date: 2026-12-01 +07:00
+- Phase: 04 — API and React foundation
+- Outcome: Completed
+- Phase status: In Progress
+
+## Completed
+
+- Scoped a white document-root background to the public discovery app and disabled vertical overscroll so scrolling stops at the page boundary.
+- Changed `frontend/src/features/discovery/discovery.css`.
+
+## Checks
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| `git diff --check` | Passed | No whitespace errors |
+| `docs/docs.json` parse and work log links | Passed | Navigation target and references verified |
+| Browser review | Skipped | Not opened in this session |
+
+## Next step
+
+Review the page bottom on supported desktop and mobile browsers to confirm scrolling stops at the page boundary.

@@ -162,9 +162,7 @@ function RequestDetail({
             </h2>
             {item.status === "pending" ? (
               <>
-                <p>
-                  Đọc nội dung và liên hệ trước khi công khai CLB cho sinh viên.
-                </p>
+
                 <label>
                   Lý do từ chối
                   <textarea

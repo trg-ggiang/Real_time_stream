@@ -1,3 +1,4 @@
+import { clubDisplayName } from "../../shared/lib/club-display";
 import { useEffect, useRef, useState } from "react";
 import { Article } from "@phosphor-icons/react/dist/csr/Article";
 import { CalendarBlank } from "@phosphor-icons/react/dist/csr/CalendarBlank";
@@ -5,6 +6,8 @@ import { VideoCamera } from "@phosphor-icons/react/dist/csr/VideoCamera";
 import { ClipboardText } from "@phosphor-icons/react/dist/csr/ClipboardText";
 import { NotePencil } from "@phosphor-icons/react/dist/csr/NotePencil";
 import { UserPlus } from "@phosphor-icons/react/dist/csr/UserPlus";
+import { Briefcase } from "@phosphor-icons/react/dist/csr/Briefcase";
+import { SquaresFour } from "@phosphor-icons/react/dist/csr/SquaresFour";
 import {
   Link,
   NavLink,
@@ -57,7 +60,7 @@ export function WorkspaceApp(props: DiscoveryViewer) {
       key={props.accessToken}
       {...props}
       clubId={clubId}
-      clubs={clubs.data?.items}
+      clubs={clubs.data?.items.map(row => ({...row, club: {...row.club, name: clubDisplayName(row.club.club_id, row.club.name)}}))}
     />
   );
 }
@@ -115,9 +118,9 @@ function WorkspaceScope({
     return () => window.removeEventListener("keydown", close);
   }, []);
   useEffect(() => {
-    document.title = `${state.data?.club.name || "Không gian CLB"} · uniCircle`;
-  }, [state.data?.club.name]);
-  const ctx = state.data,
+    document.title = `${clubDisplayName(clubId, state.data?.club.name) || "Không gian CLB"} · uniCircle`;
+  }, [clubId, state.data?.club.name]);
+  const ctx = state.data ? {...state.data, club: {...state.data.club, name: clubDisplayName(clubId, state.data.club.name)}} : state.data,
     chair = ctx?.membership.role === "chairperson",
     base = `/workspace/${clubId}`;
   const clubName = ctx?.club.name || clubs?.find(item => item.club.club_id === clubId)?.club.name || "Không gian CLB";
@@ -147,6 +150,7 @@ function WorkspaceScope({
         ] : []} />
         <aside className="cw-sidebar">
           <div className="cw-club-identity">
+            <span className="cw-sidebar-avatar" aria-hidden="true">{clubName.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase()}</span>
             <div>
               <strong>{clubName}</strong>
               <small>{ctx ? chair ? "Chủ nhiệm" : ctx.membership.role === "head" ? "Trưởng ban" : "Thành viên" : "Đang kiểm tra quyền…"}</small>
@@ -165,11 +169,11 @@ function WorkspaceScope({
             id="workspace-navigation"
             aria-label="Điều hướng CLB"
           >
-            {ctx && <><NavLink to={base} end className="cw-overview-link">Tổng quan CLB</NavLink>
+            {ctx && <><NavLink to={base} end className="cw-overview-link"><SquaresFour size={18} aria-hidden="true" />Tổng quan CLB</NavLink>
             <div className="cw-channel-scroll" role="group" aria-label="Danh sách kênh">
             <ChannelNavigation channels={channels} clubId={clubId} chair={chair} attention={attention[clubId]} />
             </div>
-            <details className="cw-nav-details cw-work-pinned" open={workOpen} onToggle={event => setWorkOpen(event.currentTarget.open)}><summary>Công việc CLB</summary><div>
+            <details className="cw-nav-details cw-work-pinned" open={workOpen} onToggle={event => setWorkOpen(event.currentTarget.open)}><summary><Briefcase size={20} aria-hidden="true" /><span>Công việc CLB</span></summary><div>
               <NavLink to={`${base}/posts/new`}><NotePencil size={17} aria-hidden="true" />Viết bài</NavLink>
               <NavLink to={`${base}/posts`} end><Article size={17} aria-hidden="true" />Bài viết{attention[clubId]?.postRevisions ? <span className="cw-nav-count" aria-label={`${attention[clubId].postRevisions} bài cần sửa`}>{attention[clubId].postRevisions}</span> : null}</NavLink>
               <NavLink to={`${base}/activities`} end><CalendarBlank size={17} aria-hidden="true" />Hoạt động{attention[clubId]?.activityRevisions ? <span className="cw-nav-count" aria-label={`${attention[clubId].activityRevisions} hoạt động cần sửa`}>{attention[clubId].activityRevisions}</span> : null}</NavLink>
@@ -257,7 +261,7 @@ function ChannelNavigation({ channels, clubId, chair, attention }: { channels: R
       {channels.data && !channels.data.items.length && <p>Chưa có kênh bạn có thể truy cập.</p>}
     </div>
     <div className="cw-channel-group"><div className="cw-group-heading"><span>Gọi và gặp mặt</span></div></div>
-    <div className="cw-channel-list cw-voice-list"><NavLink to={`/workspace/${clubId}/meetings`} className={`cw-voice-link${attention?.meetings ? ' cw-voice-link--pending' : ''}`} aria-label={attention?.meetings ? `Phòng họp CLB, ${attention.meetings} buổi họp đang hoặc sắp diễn ra` : undefined}><VideoCamera size={18} aria-hidden="true" /><span className="cw-voice-label">Phòng họp CLB</span>{attention?.meetings ? <span className="cw-meeting-count" aria-hidden="true">{attention.meetings > 99 ? '99+' : attention.meetings}</span> : null}</NavLink><NavLink to={`/workspace/${clubId}/recurring-meetings`} className="cw-voice-link"><CalendarBlank size={18} aria-hidden="true" /><span className="cw-voice-label">Họp theo lịch</span></NavLink></div>
+    <div className="cw-channel-list cw-voice-list"><NavLink to={`/workspace/${clubId}/meetings`} className={`cw-voice-link${attention?.meetingsToday ? ' cw-voice-link--pending' : ''}`} aria-label={attention?.meetingsToday ? `Phòng họp CLB, ${attention.meetingsToday} buổi họp hôm nay` : undefined}><VideoCamera size={18} aria-hidden="true" /><span className="cw-voice-label">Phòng họp CLB</span>{attention?.meetingsToday ? <span className="cw-meeting-count" aria-hidden="true">{attention.meetingsToday > 99 ? '99+' : attention.meetingsToday}</span> : null}</NavLink><NavLink to={`/workspace/${clubId}/recurring-meetings`} className="cw-voice-link"><CalendarBlank size={18} aria-hidden="true" /><span className="cw-voice-label">Họp theo lịch</span></NavLink></div>
   </>;
 }
 function EditorRoute({ kind }: { kind: "posts" | "activities" }) {
@@ -268,10 +272,7 @@ function Denied() {
   return (
     <div className="cw-panel">
       <h1>Chỉ dành cho chủ nhiệm</h1>
-      <p>
-        Bạn vẫn có thể xem nội dung và gửi đề xuất trong không gian sinh hoạt
-        của CLB.
-      </p>
+
     </div>
   );
 }

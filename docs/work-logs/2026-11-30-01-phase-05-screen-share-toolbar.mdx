@@ -1,0 +1,16 @@
+---
+title: Giữ thanh điều khiển ổn định khi xin chia sẻ màn hình
+description: Sửa lỗi thanh nút tách hàng khi chờ duyệt chia sẻ.
+---
+
+## Triển khai
+
+ScreenShareButton dùng MeetingNotification thay cho đoạn chữ nằm trực tiếp trong thanh nút. Tooltip tiếp tục báo trạng thái chờ và cách hủy yêu cầu sau khi popup tự ẩn. Nhóm mic, loa và camera dùng một hàng flex riêng để các nút thiết bị luôn đi cùng nhau. Backend đánh dấu kết quả approved hoặc denied. Popup thành công chỉ xuất hiện khi thành viên nhận được quyền chia sẻ thực tế.
+
+## Kiểm tra
+
+207 test frontend và build đạt. Chrome với LiveKit mô phỏng ở 1440 px xác nhận thông báo nằm ngoài toolbar và các nút có cùng vị trí theo chiều dọc. Chưa thử luồng duyệt trên LiveKit Cloud hai thiết bị.
+
+## Bước tiếp theo
+
+Nghiệm thu xin quyền, hủy và duyệt chia sẻ trên hai thiết bị. Phase 05 vẫn In Progress.

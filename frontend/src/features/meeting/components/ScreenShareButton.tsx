@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { MonitorArrowUp } from '@phosphor-icons/react/dist/csr/MonitorArrowUp';
 import { useConnectionState, useLocalParticipant, useLocalParticipantPermissions, useParticipantAttribute } from '@livekit/components-react';
 import { ConnectionState, Track } from 'livekit-client';
+import { MeetingNotification } from './MeetingNotification';
 
 export function ScreenShareButton() {
   const { localParticipant, isScreenShareEnabled } = useLocalParticipant();
@@ -15,6 +16,7 @@ export function ScreenShareButton() {
   const sources = permissions?.canPublishSources ?? [];
   const allowed = !!permissions?.canPublish &&
     (sources.length === 0 || sources.includes(Track.sourceToProto(Track.Source.ScreenShare)));
+  const awaitingApproval = !allowed && request === 'pending';
   const audioAllowed = sources.length === 0 || sources.includes(Track.sourceToProto(Track.Source.ScreenShareAudio));
   const label = pending ? 'Đang xử lý chia sẻ…' : isScreenShareEnabled ? 'Dừng chia sẻ màn hình' : allowed ? 'Chia sẻ màn hình' : request === 'pending' ? 'Hủy yêu cầu chia sẻ' : 'Xin chia sẻ màn hình';
 
@@ -49,14 +51,15 @@ export function ScreenShareButton() {
   return <>
     <button type="button" className="lk-button meeting-control-icon" aria-pressed={isScreenShareEnabled}
       aria-label={label}
-      title={label}
+      title={awaitingApproval && !pending ? 'Đang chờ chủ phòng duyệt chia sẻ. Bấm để hủy yêu cầu.' : label}
       disabled={!connected || pending || (!isScreenShareEnabled && !supported)}
       onClick={() => void (allowed || isScreenShareEnabled ? toggleShare() : requestShare())}>
       <MonitorArrowUp size={23} aria-hidden="true" />
     </button>
-    {!supported && <p className="screen-share-message" role="status">Chia sẻ màn hình cần trình duyệt hỗ trợ và HTTPS hoặc localhost.</p>}
-    {!allowed && request === 'pending' && <p className="screen-share-message" role="status">Đang chờ chủ phòng duyệt chia sẻ.</p>}
-    {!allowed && request === 'denied' && <p className="screen-share-message" role="status">Chủ phòng đã từ chối yêu cầu chia sẻ.</p>}
-    {error && <p className="notice error screen-share-message" role="alert">{error}</p>}
+    {!supported && <MeetingNotification kind="info" message="Chia sẻ màn hình cần trình duyệt hỗ trợ và HTTPS hoặc localhost." />}
+    {awaitingApproval && <MeetingNotification kind="info" message="Đang chờ chủ phòng duyệt chia sẻ." />}
+    {allowed && request === 'approved' && <MeetingNotification kind="success" message="Chủ phòng đã cho phép chia sẻ màn hình." />}
+    {!allowed && request === 'denied' && <MeetingNotification kind="warning" message="Chủ phòng đã từ chối yêu cầu chia sẻ." />}
+    {error && <MeetingNotification kind="error" message={error} />}
   </>;
 }

@@ -28,6 +28,19 @@ const sources = {
 } as const;
 export type PublicCollection = keyof typeof sources;
 
+// Within a batch published in the same minute, give each club a turn before
+// repeating a club. Sort before slicing so the same post cannot span two pages.
+function alternateClubs<T extends Record<string, unknown>>(rows: T[]) {
+  const counts = new Map<string, number>();
+  return rows.map(row => {
+    const minute = Math.floor(Date.parse(String(row.published_at)) / 60_000) || 0;
+    const key = minute + '/' + row.club_id;
+    const rank = counts.get(key) ?? 0;
+    counts.set(key, rank + 1);
+    return { row, minute, rank };
+  }).sort((a, b) => b.minute - a.minute || a.rank - b.rank).map(entry => entry.row);
+}
+
 @Injectable()
 export class PublicContentService {
   constructor(private readonly supabase: SupabaseService) {}
@@ -149,23 +162,43 @@ export class PublicContentService {
       throw new NotFoundException(
         "Nội dung không tồn tại hoặc chưa được công khai.",
       );
+    const post = data as unknown as { club_id: string; cover_url: string | null };
+    if (collection === "posts" && !post.cover_url && post.club_id) {
+      const { data: club } = await this.supabase.client.from("public_clubs")
+        .select("cover_url").eq("club_id", post.club_id).maybeSingle();
+      post.cover_url = club?.cover_url ?? null;
+    }
+    const chairperson = collection === "clubs" ? await this.clubChair(id) : undefined;
     return {
-      item: Object.fromEntries(
+      item: { ...Object.fromEntries(
         source.columns
           .split(",")
           .map((key) => [
             key,
             (data as unknown as Record<string, unknown>)[key] ?? null,
           ]),
-      ),
+      ), ...(chairperson && { chairperson }) },
     };
+  }
+
+  private async clubChair(id: string) {
+    const { data, error } = await this.supabase.client
+      .from("club_memberships")
+      .select("users(display_name,avatar_url)")
+      .eq("club_id", id)
+      .eq("status", "active")
+      .eq("role", "chairperson")
+      .maybeSingle();
+    const user = Array.isArray(data?.users) ? data.users[0] : data?.users;
+    if (error || !user?.display_name || user.display_name.includes("@")) return null;
+    return { name: user.display_name, avatar_url: user.avatar_url ?? null };
   }
 
   async list(
     collection: PublicCollection,
     page: number,
     limit: number,
-    filters: { q?: string; period?: string; category?: string } = {},
+    filters: { q?: string; period?: string; category?: string; club_id?: string } = {},
   ) {
     const source = sources[collection];
     const columns: string = source.columns;
@@ -186,6 +219,10 @@ export class PublicContentService {
       .select(columns, { count: "exact" });
     if (search)
       query.ilike(collection === "clubs" ? "name" : "title", `%${search}%`);
+    if (filters.club_id && collection !== "clubs") {
+      query.eq("club_id", filters.club_id);
+      if (collection === "activities") query.eq("entry_type", "activity");
+    }
     if (categoryIds) query.in("club_id", categoryIds);
     if (collection === "activities" && filters.period === "upcoming") {
       const now = new Date().toISOString();
@@ -193,6 +230,10 @@ export class PublicContentService {
     } else if (collection === "activities" && filters.period === "past") {
       query.lt("ends_at", new Date().toISOString());
     }
+    const mix = collection === "posts" && !filters.club_id && !search;
+    const offset = (page - 1) * limit;
+    const batch = mix ? Math.max(1, Math.floor(180 / limit)) * limit : limit;
+    const start = Math.floor(offset / batch) * batch;
     const { data, error, count } = await query
       .order(
         collection === "activities" && filters.period === "upcoming"
@@ -211,14 +252,14 @@ export class PublicContentService {
             ? "activity_id"
             : "post_id",
       )
-      .range((page - 1) * limit, page * limit - 1);
+      .range(start, start + batch - 1);
     if (error)
       throw new ServiceUnavailableException(
         "Nội dung công khai tạm thời chưa tải được. Vui lòng thử lại.",
       );
     // Allowlist again at the response boundary, independent of SDK response shape.
     const keys = source.columns.split(",");
-    const items = (data ?? []).map((row) =>
+    const rows = (data ?? []).map((row) =>
       Object.fromEntries(
         keys.map((key) => [
           key,
@@ -226,6 +267,19 @@ export class PublicContentService {
         ]),
       ),
     );
+    const items = mix ? alternateClubs(rows).slice(offset - start, offset - start + limit) : rows;
+    if (collection === "activities" || collection === "posts") {
+      const missing = items.filter(item =>
+        !item.cover_url && item.club_id && (collection === "posts" || item.entry_type === "recruitment"),
+      );
+      const ids = [...new Set(missing.map(item => String(item.club_id)))];
+      if (ids.length) {
+        const { data: clubs } = await this.supabase.client.from("public_clubs")
+          .select("club_id,cover_url").in("club_id", ids);
+        const covers = new Map((clubs ?? []).map(club => [club.club_id, club.cover_url]));
+        for (const item of missing) item.cover_url = covers.get(item.club_id) ?? null;
+      }
+    }
     return {
       items,
       page,

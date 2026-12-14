@@ -417,3 +417,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.ps-student-shell .ps-topbar h1 {
+  margin: 0;
+  color: #152c50;
+  font-size: clamp(21px, 2vw, 26px);
+  line-height: 1.35;
+  letter-spacing: -.5px;
+}
+.ps-student-shell :is(.ps-clubs-heading, .ps-activities-heading) {
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+
+.ps-application-icon { display: grid; place-items: center; height: 68px; color: var(--ps-student-link); background: #edf3ff; border-radius: 8px; }
+.ps-applications .ps-activity-copy h2 { margin: 6px 0; }

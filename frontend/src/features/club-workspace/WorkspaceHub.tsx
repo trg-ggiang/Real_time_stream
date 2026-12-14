@@ -21,6 +21,6 @@ export function WorkspaceHub({ viewer, accessToken = "", onLogout }: DiscoveryVi
     <div className="cw-workspace"><header className="cw-topbar"><span>Không gian sinh hoạt</span><span>{viewer?.displayName}</span></header>
       <main id="workspace-content" tabIndex={-1}><div className="cw-entry-state"><span className="cw-eyebrow">CLB của bạn</span><h1>{clubs.loading ? "Đang mở không gian…" : "Bắt đầu sinh hoạt cùng CLB"}</h1><PersonalState {...clubs} empty="Bạn chưa tham gia CLB nào." />{!clubs.loading && <div className="cw-actions"><Link className="cw-primary" to="/clubs">Khám phá CLB</Link><Link className="cw-link" to="/me/club-requests/new">Tạo CLB mới →</Link></div>}</div></main>
     </div>
-    <aside className="cw-quick-panel" aria-label="Xem nhanh CLB"><div className="cw-quick-header"><span>Thông tin CLB</span></div><section className="cw-quick-section"><h2>Chưa có CLB để hiển thị</h2><p>Thông tin CLB, lịch họp và hoạt động sẽ xuất hiện ở đây khi bạn tham gia một CLB.</p></section></aside>
+    <aside className="cw-quick-panel" aria-label="Xem nhanh CLB"><div className="cw-quick-header"><span>Thông tin CLB</span></div><section className="cw-quick-section"><h2>Chưa có CLB để hiển thị</h2></section></aside>
   </div>;
 }

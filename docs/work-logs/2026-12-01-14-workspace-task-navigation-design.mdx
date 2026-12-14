@@ -1,0 +1,31 @@
+﻿---
+title: Workspace task navigation design
+description: Improve the hierarchy and active states of the workspace task sidebar group.
+---
+
+## Session
+
+- Session ID: 2026-12-01-14
+- Date: 2026-12-01 +07:00
+- Phase: 04 — API and React foundation
+- Outcome: Completed
+- Phase status: In Progress
+
+## Completed
+
+- Added a briefcase icon and styled the task group header with the existing workspace navy/blue palette.
+- Clarified the nested task list with icon sizing, a guide line, hover states, and a stronger active link state.
+- Added corresponding dark-theme styles and mobile sizing.
+- Changed `frontend/src/features/club-workspace/WorkspaceApp.tsx` and `frontend/src/features/club-workspace/workspace-polish.css`.
+
+## Checks
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| `git diff --check` | Passed | No whitespace errors |
+| Navigation JSON and work log links | Passed | Target and references verified |
+| Browser review | Skipped | Not opened in this session |
+
+## Next step
+
+Review the workspace sidebar at desktop and mobile sizes in both themes.

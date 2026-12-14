@@ -12,7 +12,7 @@ function fixture(result) {
   const client = { from(view) {
     calls.push(['from', view]);
     const query = {};
-    for (const operation of ['select', 'order', 'range']) query[operation] = (...args) => { calls.push([operation, ...args]); return query; };
+    for (const operation of ['select', 'eq', 'order', 'range', 'in']) query[operation] = (...args) => { calls.push([operation, ...args]); return query; };
     query.then = (resolve, reject) => Promise.resolve(result).then(resolve, reject);
     return query;
   } };
@@ -21,10 +21,10 @@ function fixture(result) {
 
 test('reads only public views, bounds pagination and strips unexpected/private fields', async () => {
   for (const collection of ['clubs', 'activities', 'posts']) {
-    const { service, calls } = fixture({ data: [{ club_id: 'club', name: 'Published', author_id: 'private-author', review_note: 'private-note', join_url: 'private-url', password_hash: 'private-hash' }], count: 30, error: null });
+    const { service, calls } = fixture({ data: Array.from({length:30}, () => ({ club_id: 'club', name: 'Published', author_id: 'private-author', review_note: 'private-note', join_url: 'private-url', password_hash: 'private-hash' })), count: 30, error: null });
     const response = await service.list(collection, 2, 12);
     assert.equal(calls[0][1], { clubs: 'public_clubs', activities: 'public_activity_feed', posts: 'public_club_posts' }[collection]);
-    assert.deepEqual(calls.find(call => call[0] === 'range'), ['range', 12, 23]);
+    assert.deepEqual(calls.find(call => call[0] === 'range'), collection === 'posts' ? ['range', 0, 179] : ['range', 12, 23]);
     assert.equal(response.hasMore, true);
     for (const key of ['author_id', 'review_note', 'join_url', 'password_hash']) assert.equal(Object.hasOwn(response.items[0], key), false);
     assert.equal(calls.find(call => call[0] === 'select')[1].includes('*'), false);
@@ -181,4 +181,40 @@ test('owner and admin request details include all selected club types', async ()
   const expected = ['Học thuật & công nghệ', 'Kỹ năng'];
   assert.deepEqual(personal.item.category_names, expected);
   assert.deepEqual(admin.item.category_names, expected);
+});
+
+test('filters public posts by club before pagination', async () => {
+  const { service, calls } = fixture({ data: [], count: 0, error: null });
+  await service.list('posts', 1, 3, { club_id: 'gvc' });
+  assert.deepEqual(calls[2], ['eq', 'club_id', 'gvc']);
+  assert.deepEqual(calls.find(([op]) => op === 'range'), ['range', 0, 2]);
+});
+
+test('club events exclude recruitment and other clubs before paging', async () => {
+ const { service, calls } = fixture({data:[], count:0, error:null});
+ await service.list('activities',1,3,{club_id:'gvc'});
+ assert.deepEqual(calls.slice(2,4),[['eq','club_id','gvc'],['eq','entry_type','activity']]);
+});
+test('club detail exposes only the active chair display fields',async()=>{
+ const calls=[];
+ const client={from(table){
+ const query={select(){return query},eq(k,v){calls.push([k,v]);return query},async maybeSingle(){
+ return {data:table==='public_clubs'?{club_id:'c'}:{users:{display_name:'Lan',avatar_url:null,email:'private'}},error:null}
+ }};
+ return query;
+ }};
+ const {item}=await new PublicContentService({client}).detail('clubs','c');
+ assert.deepEqual(item.chairperson,{name:'Lan',avatar_url:null});
+ assert.deepEqual(calls.slice(-3),[['club_id','c'],['status','active'],['role','chairperson']]);
+});
+
+test('posts from one publishing batch alternate clubs before pagination', async () => {
+  const data = ['a','a','a','b','b','c'].map((club_id, i) => ({
+    post_id: String(i), club_id, published_at: '2026-12-14T01:00:00Z', cover_url: '/photo.jpg'
+  }));
+  const {service} = fixture({data,count:data.length,error:null});
+  const first = await service.list('posts',1,3);
+  const second = await service.list('posts',2,3);
+  assert.deepEqual(first.items.map(x=>x.club_id), ['a','b','c']);
+  assert.deepEqual(second.items.map(x=>x.post_id), ['1','4','2']);
 });

@@ -47,6 +47,7 @@ export class PublicPageQuery {
 
 export class DiscoveryQuery extends PublicPageQuery {
   @IsOptional() @IsString() @MaxLength(100) q?: string;
+  @IsOptional() @IsUUID() club_id?: string;
   @IsOptional() @IsUUID() category?: string;
   @IsOptional() @IsIn(["all", "upcoming", "past"]) period?:
     "all" | "upcoming" | "past";

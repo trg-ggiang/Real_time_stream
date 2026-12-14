@@ -40,10 +40,7 @@ export function DiscoveryHome() {
             <span className="dc-title-line">Tìm cộng đồng.</span>{" "}
             <span className="dc-title-line">Mở lối đam mê.</span>
           </h1>
-          <p>
-            Một nơi để khám phá CLB, gặp những người cùng sở thích và viết tiếp
-            câu chuyện Bách khoa của bạn.
-          </p>
+
           <form
             className="dc-search dc-hero-search"
             onSubmit={(event) => {
@@ -60,13 +57,11 @@ export function DiscoveryHome() {
             </label>
             <input
               id="hero-search"
+              enterKeyHint="search"
               name="q"
               maxLength={100}
               placeholder="Bạn đang tìm cộng đồng nào?"
             />
-            <button type="submit" aria-label="Tìm câu lạc bộ">
-              <ArrowRight size={22} />
-            </button>
           </form>
           <div className="dc-hero-links">
             <Link to="/clubs">
@@ -79,18 +74,12 @@ export function DiscoveryHome() {
           <GuestHeroCarousel />
           <figcaption>
             <span>Những cuộc gặp tạo nên cộng đồng.</span>
-            <Link to="/clubs" aria-label="Khám phá cộng đồng Bách khoa">
-              <ArrowRight size={25} />
-            </Link>
           </figcaption>
         </figure>
       </section>
       <div className="dc-intro-strip">
         <div className="dc-container">
           <span>Mỗi đam mê, một nơi để bắt đầu.</span>
-          <Link to="/clubs">
-            Tìm CLB của bạn <ArrowRight aria-hidden="true" />
-          </Link>
         </div>
       </div>
       <section
@@ -102,11 +91,7 @@ export function DiscoveryHome() {
             <h2 id="home-activities">
               {hasUpcoming ? "Hẹn bạn ở hoạt động tới" : "Dấu chân cộng đồng"}
             </h2>
-            <p>
-              {hasUpcoming
-                ? "Một buổi gặp mới, một trải nghiệm đáng nhớ."
-                : "Khám phá những hoạt động đã và đang kết nối sinh viên."}
-            </p>
+
           </div>
           <Link className="dc-button dc-section-link" to="/activities">
             Tất cả hoạt động <ArrowUp />
@@ -124,7 +109,7 @@ export function DiscoveryHome() {
         ) : (
           <QueryState
             {...activities}
-            empty="Chưa có hoạt động công khai. Hẹn bạn khi lịch mới được cập nhật."
+            empty="Chưa có hoạt động công khai."
           />
         )}
       </section>
@@ -133,7 +118,7 @@ export function DiscoveryHome() {
           <div className="dc-section-heading">
             <div>
               <h2>Cùng tần số, cùng đam mê.</h2>
-              <p>Từ một sở thích nhỏ đến một hành trình cùng nhau.</p>
+
             </div>
             <Link className="dc-button dc-section-link" to="/clubs">
               Khám phá các CLB <ArrowUp />
@@ -144,7 +129,7 @@ export function DiscoveryHome() {
           ) : (
             <QueryState
               {...clubs}
-              empty="Chưa có câu lạc bộ được công khai. Bạn có thể quay lại sau để khám phá."
+              empty="Chưa có câu lạc bộ được công khai."
             />
           )}
         </div>
@@ -153,7 +138,7 @@ export function DiscoveryHome() {
         <div className="dc-section-heading">
           <div>
             <h2>Chuyện kể từ các CLB</h2>
-            <p>Góc nhìn, ý tưởng và những điều muốn chia sẻ.</p>
+
           </div>
           <Link className="dc-button dc-section-link" to="/posts">
             Xem tất cả bài viết <ArrowUp />
@@ -175,10 +160,7 @@ export function DiscoveryHome() {
           có thể bắt đầu từ bạn.
         </h2>
         <div>
-          <p>
-            Đến với một cộng đồng. Thử một điều mới. Tìm thêm một phần của chính
-            mình.
-          </p>
+
           <Link className="dc-button" to="/clubs">
             Bắt đầu khám phá <ArrowRight aria-hidden="true" />
           </Link>

@@ -181,7 +181,7 @@ export function LegacyGuestArea({ viewer, role, accessToken, onMeeting, onLogout
         <div className="guest-toolbar"><label>Tìm CLB<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Tên hoặc sở thích…" /></label>{clubRequestChecked && !myClubRequest && !clubRequestError && <button className="guest-primary guest-create-club" type="button" onClick={() => { if (viewer && accessToken) setClubApplicationOpen(true); else if (!viewer) window.location.assign(authFormHref("login", "/")); }}>+ Thành lập CLB</button>}{!clubRequestChecked && accessToken && <span className="guest-club-request-loading" role="status">Đang kiểm tra đơn…</span>}</div>
 <div className="guest-club-grid">{visibleClubs.map(item => <article className="guest-club-card" key={item.club_id}><div className="guest-club-media"><PublicImage src={item.cover_url || item.logo_url} alt="" /></div><div className="guest-club-copy"><button className="guest-card-title" onClick={() => setSelection({ item, kind: 'clubs' })}><span>{item.name}</span></button><p>{item.summary}</p><div className="guest-card-actions"><button className="guest-text-action" onClick={() => setSelection({ item, kind: 'clubs' })}>Xem CLB</button><button className="guest-save" aria-label={`Quan tâm ${item.name}`} onClick={() => requestLogin(`Đăng nhập để quan tâm ${item.name}.`)}>Quan tâm</button></div></div></article>)}</div>
         {!visibleClubs.length && clubs.items.length > 0 && <p className="guest-empty">Không có CLB phù hợp trong danh sách đã tải. Thử từ khóa khác hoặc tải thêm CLB.</p>}
-        <CollectionStatus state={clubs} empty="Chưa có câu lạc bộ được công khai. Bạn có thể quay lại sau để khám phá." />
+        <CollectionStatus state={clubs} empty="Chưa có câu lạc bộ được công khai." />
       </section>
       <section id="guest-activities" className="guest-section">
         <h2>Khám phá <span>các hoạt động.</span></h2>
@@ -196,7 +196,7 @@ export function LegacyGuestArea({ viewer, role, accessToken, onMeeting, onLogout
           </div>
           <div className="guest-event-actions"><button className="guest-text-action" onClick={() => setSelection({ item, kind: 'activities' })}>Xem hoạt động</button><button className="guest-save" aria-label={`Quan tâm ${item.title}`} onClick={() => requestLogin(`Đăng nhập để quan tâm hoạt động ${item.title}.`)}>Quan tâm</button></div>
         </article>)}</div>
-        <CollectionStatus state={activities} empty="Chưa có hoạt động công khai. Lịch hoạt động mới sẽ xuất hiện tại đây." />
+        <CollectionStatus state={activities} empty="Chưa có hoạt động công khai." />
       </section>
       <section id="guest-posts" className="guest-section">
         <h2>Chuyện mới <span>từ các CLB.</span></h2>
@@ -207,7 +207,7 @@ export function LegacyGuestArea({ viewer, role, accessToken, onMeeting, onLogout
             <h3><button onClick={() => setSelection({ item, kind: 'posts' })}>{item.title}</button></h3>
             <p>{item.summary}</p>
             <p className="guest-story-date">{publicDate(item.published_at)}</p>
-            <button className="guest-text-action" onClick={() => setSelection({ item, kind: 'posts' })}>Đọc câu chuyện</button>
+            <button className="guest-text-action" onClick={() => setSelection({ item, kind: 'posts' })}>Tìm hiểu thêm</button>
           </div>
         </article>)}</div>
         <CollectionStatus state={posts} empty="Chưa có bài viết công khai từ các CLB." />

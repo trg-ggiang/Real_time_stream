@@ -66,7 +66,7 @@ export function PreJoinAudio({ title, onConfirm, onCancel }: {
       <button type="button" aria-label="Camera trước khi vào phòng" title={camera ? 'Tắt camera' : 'Bật camera'} aria-pressed={camera} onClick={() => setCamera(value => !value)}>{camera ? <VideoCamera size={24} aria-hidden="true" /> : <VideoCameraSlash size={24} aria-hidden="true" />}</button>
     </div>
     {cameraError && <p className="notice error" role="alert">{cameraError}</p>}
-    <p className="meeting-prejoin-hint">Bạn có thể đổi lại trong phòng. Với phòng có duyệt, bước tiếp theo sẽ gửi yêu cầu tham gia.</p>
+
     <div className="meeting-prejoin-actions"><button type="button" onClick={onCancel}>Hủy</button><button type="button" disabled={loading} onClick={() => { stopPreview(); onConfirm({ microphone, speaker, camera }); }}>Tiếp tục tham gia</button></div>
   </dialog>;
 }

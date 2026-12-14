@@ -1,6 +1,5 @@
 import { confirmAction } from '../../../shared/lib/confirm-action';
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   followState,
   registrationState,
@@ -170,9 +169,6 @@ export function AccountAction({
         </div>
       )}
       {message && <p role="status">{message}</p>}
-      <Link to={kind === "follow" ? "/me/follows" : "/me/registrations"}>
-        Xem trong không gian của tôi →
-      </Link>
     </div>
   );
 }

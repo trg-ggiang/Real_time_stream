@@ -87,7 +87,7 @@ export function ClubManagementPage({ token }: { token: string }) {
 
   return <main className="club-management-page" aria-labelledby="club-management-title">
     <h1 id="club-management-title">Yêu cầu thành lập CLB</h1>
-    <p className="club-management-subtitle">Quản lý và xét duyệt các yêu cầu thành lập câu lạc bộ từ sinh viên.</p>
+
     <div className="club-management-stats">
       <article className="club-management-total"><span className="club-stat-icon" aria-hidden="true">▢</span><strong>{counts.total}</strong><span>Tổng yêu cầu</span></article>
       <article className="club-management-pending"><span className="club-stat-icon" aria-hidden="true">◷</span><strong>{counts.pending.toString().padStart(2, '0')}</strong><span>Chờ duyệt</span></article>

@@ -19,6 +19,11 @@ vi.mock('./services/channel-socket', async importOriginal => {
       removeAllListeners() { handlers.clear(); },
       timeout() { return this; },
       async emitWithAck(event: string, body: unknown) {
+        if (event === 'channel:history') {
+          const query = new URLSearchParams(body as Record<string, string>).toString();
+          const response = await fetch(`/api/workspace/${clubId}/channels/${channelId}/messages${query ? '?' + query : ''}`);
+          return { ok: response.ok, data: await response.json() };
+        }
         if (event !== 'channel:send') throw new Error('Unexpected socket event');
         const response = await fetch(`/api/workspace/${clubId}/channels/${channelId}/messages`, { method: 'POST', body: JSON.stringify(body) });
         return { ok: response.ok, data: await response.json() };
@@ -87,7 +92,25 @@ it('uses persisted channels, shows chair tools by club, and opens the existing s
   const nav = screen.getByRole('navigation', { name: 'Điều hướng CLB' });
   fireEvent.click(within(nav).getByRole('link', { name: 'Họp theo lịch' }));
   await screen.findByRole('heading', { name: 'Họp theo lịch' });
-  expect(screen.getByLabelText('Lặp lại')).toBeTruthy();
+  expect(screen.getByRole('radiogroup', { name: 'Lặp lại' })).toBeTruthy();
+  expect(screen.queryByRole('radio', { name: 'Hàng tháng' })).toBeNull();
+  expect(screen.queryByRole('radio', { name: 'Hàng năm' })).toBeNull();
+  expect(screen.getByLabelText('Ngày tổ chức *')).toBeTruthy();
+  expect(screen.getByLabelText('Bắt đầu *')).toBeTruthy();
+  expect(screen.getByLabelText('Kết thúc *')).toBeTruthy();
+  fireEvent.click(screen.getByLabelText('Kết thúc ngày khác'));
+  expect(screen.getByLabelText('Ngày tổ chức *').closest('.workspace-schedule-dates')?.contains(screen.getByLabelText('Ngày kết thúc'))).toBe(true);
+  expect(screen.getByLabelText('Bắt đầu *').closest('.workspace-schedule-time')?.contains(screen.getByLabelText('Kết thúc *'))).toBe(true);
+  const advanced = screen.getByText('Cài đặt nâng cao').closest('details');
+  expect(advanced?.open).toBe(false);
+  fireEvent.click(screen.getByText('Cài đặt nâng cao'));
+  expect(advanced?.open).toBe(true);
+  expect(within(advanced!).getByLabelText('Yêu cầu xác nhận tham gia')).toBeTruthy();
+  expect(screen.queryByRole('group', { name: 'Loại cuộc họp' })).toBeNull();
+  fireEvent.click(within(nav).getByRole('link', { name: 'Phòng họp CLB' }));
+  await screen.findByRole('heading', { name: 'Phòng họp CLB' });
+  expect(screen.queryByRole('radiogroup', { name: 'Lặp lại' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Tạo cuộc họp ngay' })).toBeTruthy();
   expect(fetcher.mock.calls.every(([, options]) => options?.method !== 'POST')).toBe(true);
 });
 
@@ -318,7 +341,7 @@ it('receives pushed messages immediately and retains the draft while disconnecte
   expect((field as HTMLTextAreaElement).disabled).toBe(true);
 });
 
-it('shows a message saved by another client even when its socket event is lost', async () => {
+it('recovers a missed socket message on focus without periodic history requests', async () => {
   const messages: ChannelMessage[] = [];
   fixture([], messages);
   history.replaceState(null, '', '/workspace/beta/channels/general');
@@ -334,9 +357,62 @@ it('shows a message saved by another client even when its socket event is lost',
   };
   messages.push(item);
   expect(screen.queryByText(item.content)).toBeNull();
-  expect(await screen.findByText(item.content, {}, { timeout: 4200 })).toBeTruthy();
+  const ack = vi.spyOn(socket, 'emitWithAck');
+  vi.useFakeTimers();
+  await act(async () => vi.advanceTimersByTimeAsync(6000));
+  expect(ack).not.toHaveBeenCalledWith('channel:history', expect.anything());
+  vi.useRealTimers();
+  await act(async () => { window.dispatchEvent(new Event('focus')); });
+  expect(ack).toHaveBeenCalledWith('channel:history', {});
+  expect(await screen.findByText(item.content)).toBeTruthy();
   await act(async () => socket.receive('channel:message', item));
   expect(screen.getAllByText(item.content)).toHaveLength(1);
+});
+
+it('edits a recent channel message and remembers a private deletion despite stale socket delivery', async () => {
+  const item: ChannelMessage = {
+    message_id: 'mine', channel_id: 'real-general', sender_membership_id: 'me',
+    sender: 'An', content: 'Nội dung cũ', created_at: new Date().toISOString(), mine: true,
+    avatar_url: null, edited_at: null, deleted_at: null,
+  };
+  const received = { ...item, message_id: 'received', sender_membership_id: 'other', mine: false, content: 'Tin của bạn Bình' };
+  const { fetcher } = fixture([], [item, received]);
+  const read = fetcher.getMockImplementation()!;
+  fetcher.mockImplementation(async (url, options) => {
+    if (!/\/messages\/(mine|received)$/.test(url) || options?.method !== 'PATCH') return read(url, options);
+    const body = JSON.parse(String(options.body));
+    return { ok: true, json: async () => ({ item: body.action === 'hide'
+      ? { ...received, hidden: true, content: '' }
+      : { ...item, content: body.content, edited_at: new Date().toISOString() } }) };
+  });
+  history.replaceState(null, '', '/workspace/beta/channels/general');
+  render(<GuestLanding viewer={{ displayName: 'An' }} accessToken="session" />);
+  const ownRow = (await screen.findByText(item.content)).closest('article')!;
+  const receivedRow = screen.getByText(received.content).closest('article')!;
+  const draft = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Nhắn tin trong Chung' });
+  fireEvent.change(draft, { target: { value: 'Bản nháp tin mới' } });
+  fireEvent.click(within(ownRow).getByRole('button', { name: 'Thao tác tin nhắn' }));
+  expect(within(ownRow).getByRole('button', { name: 'Thu hồi' })).toBeTruthy();
+  expect(within(ownRow).queryByRole('button', { name: 'Xóa' })).toBeNull();
+  fireEvent.click(within(ownRow).getByRole('button', { name: 'Chỉnh sửa' }));
+  const editor = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Nội dung chỉnh sửa' });
+  expect(editor).toBe(draft);
+  expect(editor.value).toBe(item.content);
+  fireEvent.change(editor, { target: { value: 'Nội dung mới' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu chỉnh sửa' }));
+  await screen.findByText('Nội dung mới');
+  expect(draft.value).toBe('Bản nháp tin mới');
+  await act(async () => channelSockets.at(-1).receive('channel:message', { ...item, deleted_at: new Date().toISOString(), content: '' }));
+  expect(screen.getByText('Tin nhắn đã được thu hồi')).toBeTruthy();
+  await act(async () => channelSockets.at(-1).receive('channel:message', item));
+  expect(screen.queryByText(item.content)).toBeNull();
+  fireEvent.click(within(receivedRow).getByRole('button', { name: 'Thao tác tin nhắn' }));
+  expect(within(receivedRow).queryByRole('button', { name: 'Chỉnh sửa' })).toBeNull();
+  expect(within(receivedRow).queryByRole('button', { name: 'Thu hồi' })).toBeNull();
+  fireEvent.click(within(receivedRow).getByRole('button', { name: 'Xóa' }));
+  await waitFor(() => expect(screen.queryByText(received.content)).toBeNull());
+  await act(async () => channelSockets.at(-1).receive('channel:message', received));
+  expect(screen.queryByText(received.content)).toBeNull();
 });
 
 it('walks missed history pages after reconnect and clears messages when channel access is revoked', async () => {
@@ -377,10 +453,14 @@ it('binds scheduled meetings to the club and retries a failed schedule without r
     if (url === '/api/meetings' && options?.method === 'POST') {
       rooms++;
       expect(JSON.parse(String(options.body)).clubId).toBe('beta');
+      expect(JSON.parse(String(options.body)).allowEarlyJoin).toBe(true);
+      expect(JSON.parse(String(options.body)).recurrenceRule).toMatch(/^FREQ=WEEKLY;UNTIL=.*;BYDAY=/);
       return { ok: true, json: async () => ({ meeting_id: 'room', meeting_code: 'CODE' }) };
     }
     if (url === '/api/meetings/room/sessions' && options?.method === 'POST') {
       schedules++;
+      const scheduled = JSON.parse(String(options.body));
+      expect(new Date(scheduled.scheduledEndAt).getTime() - new Date(scheduled.scheduledStartAt).getTime()).toBe(3600000);
       if (schedules === 1) throw new TypeError('Network unavailable');
       return { ok: true, json: async () => ({ sessions: [] }) };
     }
@@ -388,11 +468,19 @@ it('binds scheduled meetings to the club and retries a failed schedule without r
   });
   history.replaceState(null, '', '/workspace/beta/recurring-meetings');
   render(<GuestLanding viewer={{ displayName: 'An' }} accessToken="session" onMeeting={vi.fn()} />);
-  const title = await screen.findByRole('textbox', { name: 'Tên cuộc họp' });
+  const title = await screen.findByRole('textbox', { name: 'Tiêu đề cuộc họp *' });
   fireEvent.change(title, { target: { value: 'Họp CLB' } });
-  fireEvent.change(screen.getByLabelText('Bắt đầu'), { target: { value: new Date(Date.now() + 172800000).toISOString().slice(0, 16) } });
-  fireEvent.change(screen.getByLabelText('Kết thúc'), { target: { value: new Date(Date.now() + 176400000).toISOString().slice(0, 16) } });
-  fireEvent.change(screen.getByLabelText('Lặp lại'), { target: { value: 'WEEKLY' } });
+  const first = new Date(Date.now() + 172800000);
+  const last = new Date(first.getTime() + 3600000);
+  const localDate = (value: Date) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+  const localTime = (value: Date) => `${String(value.getHours()).padStart(2, '0')}:${String(value.getMinutes()).padStart(2, '0')}`;
+  fireEvent.change(screen.getByLabelText('Ngày tổ chức *'), { target: { value: localDate(first) } });
+  fireEvent.change(screen.getByLabelText('Bắt đầu *'), { target: { value: localTime(first) } });
+  fireEvent.change(screen.getByLabelText('Kết thúc *'), { target: { value: localTime(last) } });
+  fireEvent.click(screen.getByRole('radio', { name: 'Hàng tuần' }));
+  fireEvent.change(screen.getByLabelText('Đến ngày *'), { target: { value: localDate(new Date(Date.now() + 30 * 86400000)) } });
+  fireEvent.click(screen.getByText('Cài đặt nâng cao'));
+  fireEvent.click(screen.getByLabelText('Cho phép vào phòng trước giờ họp 15 phút'));
   fireEvent.submit(title.closest('form')!);
   await screen.findByText(/Phòng CODE đã tồn tại/);
   fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra và lưu lại lịch' }));

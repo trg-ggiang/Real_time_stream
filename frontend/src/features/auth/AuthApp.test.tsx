@@ -34,7 +34,7 @@ it('keeps each independent signed-in session when opening the meeting link in it
     fireEvent.change(email, { target: { value: user.email } });
     fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'password123' } });
     fireEvent.submit(email.closest('form')!);
-    await waitFor(() => expect(JSON.parse(sessionStorage.getItem('rts.auth-session.v1') ?? 'null')?.access_token).toBe(token));
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('rts.auth-session.v1') ?? 'null')?.access_token).toBe(token));
     login.unmount();
 
     history.replaceState(null, '', invite);
@@ -162,6 +162,8 @@ it('keeps an incomplete account on the profile form until save succeeds', async 
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
   }
   fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+  expect(await screen.findByRole('heading', { name: 'Thêm ảnh đại diện' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Bỏ qua' }));
   await screen.findByText('Trang chủ Student');
   expect(fetchMock.mock.calls.some(([url, options]) => url === '/api/users/me/profile' && options.method === 'PATCH')).toBe(true);
 });

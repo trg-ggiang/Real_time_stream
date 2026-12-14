@@ -1,0 +1,55 @@
+---
+title: Phase 04 — Xác nhận báo cáo sự cố qua chuông thông báo
+description: Đơn giản hóa luồng báo cáo và gửi lời cảm ơn tự động cho người gửi.
+---
+
+## Thông tin phiên
+
+- Session ID: 2026-11-30-02
+- Thời gian: không ghi giờ bắt đầu. Hoàn tất kiểm tra ứng dụng lúc 2026-11-30T19:59:52+07:00 (Asia/Saigon).
+- Agent: Codex
+- Phase: 04 — API và React nền tảng
+- Kết quả phiên: Completed
+- Trạng thái phase sau phiên: In Progress
+
+## Mục tiêu và phạm vi được giao
+
+Giữ form gửi báo cáo, bỏ trạng thái xử lý ở trang người gửi và thao tác xử lý ở trang quản trị. Gửi một thông báo cảm ơn cho người gửi sau mỗi báo cáo mới.
+
+## Công việc hoàn thành
+
+- `backend/src/support/` bỏ API cập nhật của admin và bỏ trường xử lý khỏi kết quả đọc. Quyền đọc báo cáo của người gửi và admin tiếp tục được kiểm tra ở backend.
+- `supabase/migrations/202611300001_support_report_receipts.sql` tạo thông báo trong giao dịch chèn báo cáo, mở rộng hàm đánh dấu đã đọc và thu hồi quyền UPDATE báo cáo của service_role.
+- `backend/src/personal/head-notifications.service.ts` đưa xác nhận báo cáo vào danh sách và số chưa đọc của chuông.
+- `frontend/src/features/support/` giữ form và lịch sử, hiển thị xác nhận sau khi gửi. `frontend/src/features/admin/pages/AdminSupport.tsx` hiển thị danh sách và chi tiết chỉ đọc. `frontend/src/features/discovery/` làm mới chuông sau khi gửi và mở đúng báo cáo từ thông báo.
+- Cập nhật kiểm thử backend, frontend và PostgreSQL tạm trong `backend/test/` và các file frontend tương ứng. Cập nhật README, CODE_FLOW, hướng dẫn hỗ trợ và tài liệu theo dõi phase.
+
+## Kiểm tra
+
+| Lệnh hoặc kiểm tra | Kết quả | Ghi chú |
+| --- | --- | --- |
+| Backend trong `npm.cmd test` | Passed | 127 test, gồm quyền đọc, gửi lại và lọc thông báo. |
+| `npm.cmd --workspace frontend run test -- --maxWorkers=4` | Passed | 216 test trên 34 file. Một lượt chạy song song trước đó có một ca Workspace thất bại. |
+| `npm.cmd run typecheck` và `npm.cmd run build` | Passed | Cả hai workspace. Vite còn cảnh báo kích thước gói JavaScript. |
+| `node backend/test/support-db.cjs` | Passed | PostgreSQL 17 tạm, gồm báo cáo cũ, địa chỉ người nhận, chống trùng, đánh dấu đã đọc và hoàn tác khi lưu thông báo thất bại. |
+| JSON, mục điều hướng mới và `git diff --check` | Passed | Kiểm tra trang và liên kết vừa cập nhật. |
+| Trình duyệt và Supabase development | Skipped | Luồng giao diện được kiểm tra bằng dữ liệu mô phỏng trong bộ test. Migration được kiểm thử trên PostgreSQL tạm. |
+
+## Quyết định và lý do
+
+Dùng chuông hiện có để người gửi có thể mở lại đúng báo cáo. Dữ liệu báo cáo cũ được giữ lại, thông báo xác nhận chỉ tạo khi có báo cáo mới. UUID hiện có giúp một lần gửi lại vẫn trả báo cáo đã lưu.
+
+## Blocker và việc chưa hoàn thành
+
+Chờ áp dụng migration và nghiệm thu với tài khoản thật trên Supabase development. Phase 04 tiếp tục In Progress.
+
+## Bước tiếp theo
+
+Áp dụng migration mới trước bản ứng dụng mới. Dùng một tài khoản gửi báo cáo, xác minh có đúng một thông báo mở đúng chi tiết, sau đó kiểm tra báo cáo xuất hiện trong trang quản trị. [Hướng dẫn](/modules/help-support).
+
+## Checklist đóng phiên
+
+- [x] Cập nhật phase page và master plan
+- [x] Cập nhật session log, changelog và docs liên quan
+- [x] Đăng ký trang mới trong docs.json
+- [x] Ghi kết quả kiểm tra và giới hạn xác minh

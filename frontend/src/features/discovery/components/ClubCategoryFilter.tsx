@@ -1,33 +1,38 @@
 import { useClubCategories } from "../hooks/use-public-query";
 
-export function ClubCategoryFilter({ value, onChange }: {
+export function ClubCategoryFilter({
+  value,
+  onChange,
+}: {
   value: string;
   onChange: (category: string) => void;
 }) {
   const categories = useClubCategories();
   return (
     <div className="dc-category-filter">
-      <label className="dc-period" htmlFor="club-category">
-        Loại CLB
-        <select
-          id="club-category"
-          value={value}
-          disabled={categories.loading || !!categories.error}
-          onChange={(event) => onChange(event.target.value)}
+      <div className="club-topics" role="group" aria-label="Loại CLB">
+        <button
+          type="button"
+          aria-pressed={!value}
+          onClick={() => onChange("")}
         >
-          <option value="">Tất cả loại CLB</option>
-          {categories.data?.map((category) => (
-            <option key={category.category_id} value={category.category_id}>
-              {category.name}
-            </option>
-          ))}
-          {value && !categories.data?.some((category) => category.category_id === value) && (
-            <option value={value}>Loại CLB đang chọn</option>
-          )}
-        </select>
-      </label>
+          Tất cả
+        </button>
+        {categories.data?.map(({ category_id, name }) => (
+          <button
+            type="button"
+            key={category_id}
+            aria-pressed={value === category_id}
+            onClick={() => onChange(category_id)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       {categories.error && (
-        <button type="button" onClick={categories.retry}>Tải lại loại CLB</button>
+        <button type="button" onClick={categories.retry}>
+          Tải lại loại CLB
+        </button>
       )}
     </div>
   );

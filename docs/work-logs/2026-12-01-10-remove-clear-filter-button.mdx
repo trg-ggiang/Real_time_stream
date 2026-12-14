@@ -1,0 +1,30 @@
+﻿---
+title: Remove clear filter button
+description: Remove the public collection clear-filter action.
+---
+
+## Session
+
+- Session ID: 2026-12-01-10
+- Date: 2026-12-01 +07:00
+- Phase: 04 — API and React foundation
+- Outcome: Completed
+- Phase status: In Progress
+
+## Completed
+
+- Removed the clear-filter button from public collection pages and deleted its unused style.
+- Updated the existing club filter test to stop relying on the removed button.
+- Changed `frontend/src/features/discovery/pages/CollectionPage.tsx`, `frontend/src/features/discovery/discovery.css`, and `frontend/src/features/guest/GuestLanding.test.tsx`.
+
+## Checks
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| `git diff --check` | Passed | No whitespace errors |
+| Navigation JSON and work log links | Passed | Target and references verified |
+| Automated tests | Skipped | Not requested |
+
+## Next step
+
+Review public collection filtering in a browser after applying a search or category filter.

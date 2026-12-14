@@ -42,3 +42,27 @@ test('image upload rejects oversized, missing and spoofed images before storage'
 test('failed storage never returns an image URL', async () => {
   await assert.rejects(fixture({ failing: true }).service.upload('actor', png()), e => e.getStatus() === 503);
 });
+
+test('avatar uses the authenticated account and removes only its own previous avatar', async () => {
+  const f = fixture();
+  const client = f.service.supabase.client;
+  const removed = [];
+  client.storage.from('app-images').remove = async paths => removed.push(...paths);
+  let row;
+  client.from = table => {
+    assert.equal(table, 'users');
+    return {
+      update(value) { row = value; return this; },
+      eq(column, id) { assert.equal(column, 'user_id'); assert.equal(id, 'actor'); return this; },
+      select() { return this; },
+      single() { return { data: row }; },
+    };
+  };
+  const prior = 'avatars/actor/12345678-1234-1234-1234-123456789abc.jpg';
+  const result = await f.service.saveAvatar({userId:'actor', avatarUrl:'https://storage.example/app-images/'+prior}, png());
+  assert.equal(row.avatar_url, result.url);
+  assert.ok(f.uploads[0].path.startsWith('avatars/actor/'));
+  assert.deepEqual(removed, [prior]);
+  await f.service.saveAvatar({userId:'actor', avatarUrl:'https://storage.example/app-images/'+prior.replace('actor','other')}, png());
+  assert.deepEqual(removed, [prior]);
+});

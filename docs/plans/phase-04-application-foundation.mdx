@@ -3,6 +3,104 @@ title: Phase 04 — API và React nền tảng
 description: Theo dõi Module 1 trong phạm vi đã được giao.
 ---
 
+## Club contact icons (2026-12-01)
+
+Added aligned email and phone icons to the public club contact panel. [Work log](/work-logs/2026-12-01-21-club-contact-icons)
+
+## Public club detail layout (2026-12-01)
+
+Restyled the public club detail page with a bordered introduction, exploration links, a blue-tinted contact panel, and responsive columns while preserving follow behavior. [Work log](/work-logs/2026-12-01-20-public-club-detail-layout)
+
+## Meeting invite input fill (2026-12-01)
+
+Strengthened the meeting invite input background and placeholder contrast while retaining inherited control dimensions. [Work log](/work-logs/2026-12-01-19-meeting-invite-input-fill)
+
+## Workspace tab bar theme (2026-12-01)
+
+Styled workspace tab bars with the pale-blue track and deep-blue active state while preserving current padding, font sizes, and row height. [Work log](/work-logs/2026-12-01-17-workspace-tab-bar-theme)
+
+## Workspace sidebar palette (2026-12-01)
+
+Applied the reference light-blue/navy palette across the workspace sidebar, added a compact club initial tile and overview icon, and kept the existing column and row dimensions. [Work log](/work-logs/2026-12-01-16-workspace-sidebar-palette)
+
+## Compact workspace task navigation (2026-12-01)
+
+Replaced the text caret with a CSS chevron that points down/up according to state and returned the section and link heights close to their previous compact size. [Work log](/work-logs/2026-12-01-15-compact-workspace-task-navigation)
+
+## Workspace task navigation design (2026-12-01)
+
+Restyled the C?ng vi?c CLB section as a grouped card with a briefcase icon, clearer active links, a nested guide line, and light/dark theme states. [Work log](/work-logs/2026-12-01-14-workspace-task-navigation-design)
+
+## Workspace scroll boundary (2026-12-01)
+
+Extended root overscroll handling to standalone workspace routes and matched the outer background to light and dark workspace themes. [Work log](/work-logs/2026-12-01-12-workspace-overscroll-boundary)
+
+## Recruitment detail header polish (2026-12-01)
+
+Grouped club identity and campaign status in a compact metadata row, then balanced the title and summary inside a soft hero surface. [Work log](/work-logs/2026-12-01-11-recruitment-detail-hero-polish)
+
+## Remove clear filter button (2026-12-01)
+
+Removed the public list clear-filter button and its unused style; updated the existing filter URL test to keep focus on applying the selection. [Work log](/work-logs/2026-12-01-10-remove-clear-filter-button)
+
+## Remove club collection heading (2026-12-01)
+
+Removed the clubs-only title and subtitle so the category filter and club list move upward. [Work log](/work-logs/2026-12-01-09-remove-club-collection-heading)
+
+## Discovery and recruitment visual refresh (2026-12-01)
+
+Restyled activity search and period controls; improved recruitment detail hierarchy, cards, spacing, and mobile layout. [Work log](/work-logs/2026-12-01-08-discovery-recruitment-visual-refresh)
+
+## Hide posts collection heading (2026-12-01)
+
+Removed the posts-only title and subtitle block so search and post content move upward; club collection heading remains. [Work log](/work-logs/2026-12-01-07-hide-posts-collection-heading)
+
+## Prevent dark scroll gaps (2026-12-01)
+
+Set the public document root to white and disabled vertical overscroll at the page boundary. [Work log](/work-logs/2026-12-01-06-prevent-dark-scroll-gaps)
+
+## Hide activity collection heading (2026-12-01)
+
+Removed the activities-only hero title and subtitle so the filters and results move upward; club and post collection headings remain. [Work log](/work-logs/2026-12-01-05-hide-activities-collection-heading)
+
+## Activity search icon alignment (2026-12-01)
+
+Pinned the search icon with explicit inline-flex centering and removed inherited field margins. [Work log](/work-logs/2026-12-01-04-activity-search-icon-alignment)
+
+## Compact activity search bar (2026-12-01)
+
+Reduced the filter bar to match the active tab height and aligned search, submit, and period controls. Labels remain available to assistive technology. Phase 04 remains **In Progress**. [Work log](/work-logs/2026-12-01-03-phase-04-compact-activity-search-bar)
+
+## Activity search layout balance (2026-12-01)
+
+Adjusted tab/search/time proportions and responsive wrapping. Browser review was skipped. Phase 04 remains **In Progress**. [Work log](/work-logs/2026-12-01-02-phase-04-activity-search-layout-balance)
+
+## Tìm kiếm và lọc hoạt động CLB (2026-12-01)
+
+Danh sách hoạt động có tìm kiếm theo tiêu đề và lọc theo thời gian/hình thức; trạng thái giữ nguyên khi phân trang. Typecheck backend/frontend đạt. Phase 04 vẫn **In Progress**. [Work log](/work-logs/2026-12-01-01-phase-04-activity-search-filters)
+
+## Xác nhận báo cáo sự cố (2026-11-30)
+
+Người gửi xem lại nội dung báo cáo. Admin tiếp nhận và xem chi tiết. Mỗi báo cáo mới tạo một thông báo cảm ơn trong chuông của người gửi. Cần áp dụng migration xác nhận trước khi triển khai. Phase 04 vẫn **In Progress**. [Work log](/work-logs/2026-11-30-02-phase-04-support-report-receipts)
+
+## Lịch phòng họp CLB (2026-11-28)
+
+Thanh chia nằm sát lịch tháng và không kéo theo danh sách ngày; dấu chấm chỉ hiện ở ngày còn lịch. Cột form gọn hơn để lịch/ngày rộng hơn; ngày và giờ chia hai hàng, lịch lặp dùng ngày kết thúc chung và chỉ có hàng ngày/hàng tuần. Cài đặt nâng cao có vào phòng sớm 15 phút; backend fallback cho họp thường khi schema chưa cập nhật. Cần áp dụng migration `202611280001_meeting_early_join.sql` để bật vào sớm. Phase 04 vẫn **In Progress**. [Work log](/work-logs/2026-11-28-01-phase-04-meeting-calendar-markers).
+
+
+
+## Trợ giúp và báo cáo sự cố (25/11/2026)
+
+Menu avatar giữ Không gian của tôi và Đăng xuất, thay hai mục bằng Trợ giúp và hỗ trợ/Báo cáo sự cố, bỏ lối Cuộc họp. Thêm hướng dẫn có tìm kiếm, gửi/theo dõi báo cáo và hàng đợi xử lý của admin. Build, 122 test backend, 215 test frontend và migration trên PostgreSQL tạm đạt. Cần áp dụng migration mới trên Supabase trước khi gửi thật. Phase 04 **In Progress**. [Work log](/work-logs/2026-11-25-01-phase-04-help-support-reports) · [Hướng dẫn](/modules/help-support).
+
+## Menu tin nhắn và chỉnh sửa trong ô soạn (2026-11-23)
+
+Hoàn thành menu theo người gửi và dùng ô soạn hiện tại để chỉnh sửa. Phase 04 vẫn **In Progress**. [Work log](/work-logs/2026-11-23-11-phase-04-channel-message-menu).
+
+## Thao tác tin nhắn trong kênh CLB (2026-11-23)
+
+Người gửi có thể sửa trong 5 phút hoặc thu hồi tin. Thành viên có thể xóa tin khỏi phần hiển thị của tài khoản mình. Phase 04 vẫn **In Progress**. Cần áp dụng migration và nghiệm thu với hai tài khoản trên Supabase. [Work log](/work-logs/2026-11-23-10-phase-04-channel-message-actions).
+
 ## Quyền kết thúc họp và gỡ thành viên CLB (2026-11-22)
 
 Chỉ host/moderator được kết thúc buổi họp. Gỡ thành viên CLB thu hồi quyền họp và ngắt các thiết bị của người đó trong các cuộc họp thuộc CLB; frontend thoát cuộc gọi khi bị ngắt hoặc mất quyền. Không đổi schema. Phase 04/05 vẫn **In Progress**; chờ nghiệm thu LiveKit thật. [Work log](/work-logs/2026-11-22-01-phase-05-meeting-permissions-club-removal).

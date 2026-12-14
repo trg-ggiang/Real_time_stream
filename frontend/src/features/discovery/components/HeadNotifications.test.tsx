@@ -9,6 +9,25 @@ it('opens followed club publications at their public detail pages',()=>{
  for(const kind of ['posts','activities','recruitments']) expect(notificationTarget({club_id:'club',href:`/${kind}/content-id`})).toBe(`/${kind}/content-id`);
  for(const href of ['https://example.com/posts/id','//example.com/posts/id','/admin']) expect(notificationTarget({club_id:'club',href})).toBe('/workspace/club');
 });
+it('refreshes the bell after a report and links to the submitted report', async () => {
+ const href = '/help/reports/b0f46f64-eafb-40d7-8eba-a441d8e44cc4';
+ const through = '2026-11-30T00:00:01Z';
+ const fetcher = vi.fn()
+  .mockResolvedValueOnce({ ok: true, json: async () => ({ items: [], unread_count: 0, read_through: through }) })
+  .mockResolvedValueOnce({ ok: true, json: async () => ({
+   items: [{ notification_id: 'receipt', title: 'Đã tiếp nhận báo cáo sự cố', body: 'Cảm ơn bạn đã gửi báo cáo.', created_at: through, data: { href } }],
+   unread_count: 1, read_through: through,
+  }) });
+ vi.stubGlobal('fetch', fetcher);
+ const ref = createRef<HTMLDetailsElement>();
+ const bell = (version: number) => <MemoryRouter><HeadNotifications token="token" panelRef={ref} refreshVersion={version} /></MemoryRouter>;
+ const { rerender } = render(bell(0));
+ await screen.findByText('Chưa có thông báo.');
+ rerender(bell(1));
+ await screen.findByLabelText('1 thông báo chưa đọc');
+ expect(screen.getByText('Cảm ơn bạn đã gửi báo cáo.')).toBeTruthy();
+ expect(ref.current?.querySelector('a')?.getAttribute('href')).toBe(href);
+});
 it("opening the bell marks the snapshot read and clears the persisted unread badge",async()=>{
  const fetcher=vi.fn(async()=>({ok:true,json:async()=>({items:[{notification_id:'n',title:'Trưởng ban mới',body:'Bạn được bổ nhiệm',created_at:'2026-11-20T00:00:00Z',data:{club_id:'club'}}],unread_count:1,read_through:'2026-11-20T01:00:00Z'})}));vi.stubGlobal('fetch',fetcher);
  render(<MemoryRouter><HeadNotifications token="token" panelRef={createRef()} /></MemoryRouter>);

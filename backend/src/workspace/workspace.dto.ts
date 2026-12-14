@@ -21,6 +21,8 @@ export class WorkspacePage {
 export class ContentQuery extends WorkspacePage {
   @IsIn(["published", "mine", "review"]) list: "published" | "mine" | "review" =
     "published";
+  @IsOptional() @IsString() @MaxLength(120) q?: string;
+  @IsOptional() @IsIn(["all", "upcoming", "past"]) period?: "all" | "upcoming" | "past";
 }
 export class DepartmentDto {
   @IsString() @MinLength(2) @MaxLength(160) name!: string;

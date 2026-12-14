@@ -76,3 +76,41 @@ test('public recruitment omits inactive departments while managed detail keeps h
  assert.equal(calls[0].url.searchParams.get('club_departments.status'),'eq.active');
  assert.equal(calls[1].url.searchParams.has('club_departments.status'),false);
 });
+
+test('personal counts include interviewing and span pages for the current applicant', async () => {
+  const client = createClient('https://test.invalid','fake',{global:{fetch:async (input,options)=>{
+    const params = new URL(input).searchParams;
+    assert.equal(params.get('applicant_id'),'eq.'+id(1));
+    const total = {'in.(submitted,interviewing)':13,'in.(accepted)':2,'in.(rejected)':1}[params.get('status')];
+    assert.ok(total);
+    const head = options.method === 'HEAD';
+    if (!head) assert.equal(params.get('offset'),'12');
+    return new Response(head ? null : JSON.stringify([{status:'interviewing'}]),{
+      headers:{'content-range':(head?'*':'12-12')+'/'+total}
+    });
+  }}});
+  const result = await new RecruitmentService({client},{},{}).mine(id(1),{status:'submitted',limit:12,page:2});
+  assert.deepEqual(result.counts,{all:16,submitted:13,accepted:2,rejected:1});
+  assert.equal(result.total,13);
+  assert.equal(result.hasMore,false);
+});
+
+test('public periods filter effective status and preserve club scope before pagination',async()=>{
+  const {service,calls}=fixture();
+  for(const [period,expected] of Object.entries({open:'eq.open',upcoming:'eq.upcoming',ended:'in.(expired,closed,completed)'})){
+    await service.publicList({period,club_id:id(2),page:2,limit:12});
+    const params=calls.at(-1).url.searchParams;
+    assert.equal(params.get('effective_status'),expected);
+    assert.equal(params.get('club_id'),'eq.'+id(2));
+    assert.equal(params.get('offset'),'12');
+  }
+});
+
+test('public list only fills missing campaign images from the matching public club',async()=>{
+  const {service,calls}=fixture('head',table=>table==='public_clubs'
+    ? [{club_id:id(1),cover_url:'club.jpg'}]
+    : [{club_id:id(1),cover_url:null},{club_id:id(2),cover_url:'campaign.jpg'},{club_id:id(3),cover_url:null}]);
+  const result=await service.publicList({page:1,limit:12,period:'open'});
+  assert.deepEqual(result.items.map(row=>row.cover_url),['club.jpg','campaign.jpg',null]);
+  assert.equal(calls.length,2);
+});

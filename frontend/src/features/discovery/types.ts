@@ -1,4 +1,5 @@
 export interface PublicItem {
+  chairperson?: {name: string; avatar_url?: string | null};
   entry_type?: 'activity'|'recruitment';
   campaign_id?: string;
   club_id: string;

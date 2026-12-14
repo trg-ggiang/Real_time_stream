@@ -1,3 +1,4 @@
+import { clubDisplayName } from "../../../shared/lib/club-display";
 import { PaginationButton } from "../../../shared/components/PaginationButton";
 import { Link, useSearchParams } from "react-router-dom";
 import { useState } from "react";
@@ -8,7 +9,7 @@ import { CalendarBlank } from "@phosphor-icons/react/dist/csr/CalendarBlank";
 import { Sparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
-import { ListBullets } from "@phosphor-icons/react/dist/csr/ListBullets";
+import { PersonalListControls } from "../components/PersonalListControls";
 import { ContentImage } from "../../discovery/components/PublicContent";
 import { publicDate } from "../../../shared/lib/content-format";
 import { usePersonalQuery } from "../use-personal-query";
@@ -50,10 +51,6 @@ export function PersonalClubsPage({ token }: { token: string }) {
   return (
     <section className="ps-clubs-page">
       <div className="ps-clubs-heading">
-        <div>
-          <h1>CLB của tôi</h1>
-          <p>Những cộng đồng bạn đang đồng hành.</p>
-        </div>
         <Link className="ps-primary" to="/me/club-requests/new">
           <Plus size={18} aria-hidden="true" />Tạo câu lạc bộ
         </Link>
@@ -81,7 +78,7 @@ export function PersonalClubsPage({ token }: { token: string }) {
           <div className="ps-club-cards">{entries.map((membership) => (
             <Link className="ps-club-card" to={`/workspace/${membership.club.club_id}`} key={membership.membership_id}>
               <div className="ps-club-card-media"><ContentImage src={membership.club.cover_url} alt="" fallbackText={membership.club.name.trim().charAt(0).toLocaleUpperCase("vi-VN")} /></div>
-              <div className="ps-club-card-copy"><strong>{membership.club.name}</strong><small className="ps-status ps-club-role">{membership.role === "chairperson" ? "Chủ nhiệm · Đang quản lý" : membership.role === "head" ? "Trưởng ban" : "Thành viên"}</small><span className="ps-club-card-link ps-club-card-action">Mở không gian <ArrowRight size={15} aria-hidden="true" /></span></div>
+              <div className="ps-club-card-copy"><strong>{clubDisplayName(membership.club.club_id, membership.club.name)}</strong><small className="ps-status ps-club-role">{membership.role === "chairperson" ? "Chủ nhiệm · Đang quản lý" : membership.role === "head" ? "Trưởng ban" : "Thành viên"}</small><span className="ps-club-card-link ps-club-card-action">Mở không gian <ArrowRight size={15} aria-hidden="true" /></span></div>
             </Link>
           ))}</div>
         ) : clubs.loading ? <p className="ps-club-empty">Đang tải CLB…</p> : <PersonalEmpty><p>{tab === "managed" ? "Bạn chưa quản lý CLB nào." : "Bạn chưa tham gia CLB nào."}</p></PersonalEmpty>}
@@ -119,16 +116,7 @@ export function PersonalActivitiesPage({ token }: { token: string }) {
   ];
   return (
     <section className="ps-activities-page">
-      <div className="ps-activities-heading">
-        <div><h1>Hoạt động của tôi</h1><p>Lưu giữ trải nghiệm và lên lịch cho những điều mới.</p></div>
-        <div className="ps-activity-view-toggle" role="group" aria-label="Kiểu hiển thị hoạt động">
-          <button className={view === "list" ? "active" : ""} aria-pressed={view === "list"} aria-label="Xem dạng danh sách" title="Xem dạng danh sách" onClick={() => setView("list")}><ListBullets size={19} /></button>
-          <button className={view === "calendar" ? "active" : ""} aria-pressed={view === "calendar"} aria-label="Xem dạng lịch" title="Xem dạng lịch" onClick={() => setView("calendar")}><CalendarBlank size={19} /></button>
-        </div>
-      </div>
-      <div className="ps-activity-tabs" role="tablist" aria-label="Lọc hoạt động">
-        {tabs.map(([id, label, count]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => setTab(id)}>{label} <span className="ps-tab-count">({count})</span></button>)}
-      </div>
+      <PersonalListControls subject="hoạt động" view={view} setView={setView} tabs={tabs} tab={tab} setTab={setTab} />
       {registrations.error ? <PersonalState {...registrations} /> : visibleRows.length ? (
         <div className={view === "calendar" ? "ps-activity-list is-calendar" : "ps-activity-list"}>
           {visibleRows.map((row) => <article className="ps-activity-item" key={row.registration_id}>
@@ -136,7 +124,7 @@ export function PersonalActivitiesPage({ token }: { token: string }) {
             <div className="ps-activity-copy">
               <span className={`ps-status ${row.status}`}>{row.status === "registered" ? "Đã đăng ký" : "Đã hủy"}</span>
               <h2>{row.activity ? <Link to={`/activities/${row.activity_id}`}>{row.activity.title}</Link> : "Hoạt động không còn công khai"}</h2>
-              <p>{row.activity ? `${row.activity.club_name} · ${publicDate(row.activity.starts_at)}` : "Lịch sử đăng ký vẫn được giữ; nội dung riêng tư không hiển thị."}</p>
+              <p>{row.activity ? `${clubDisplayName(row.activity.club_id, row.activity.club_name)} · ${publicDate(row.activity.starts_at)}` : ""}</p>
             </div>
             {row.activity && <Link className="ps-text-link" to={`/activities/${row.activity_id}`}>Chi tiết <ArrowRight size={16} /></Link>}
           </article>)}
@@ -167,30 +155,9 @@ export function PersonalLists({
   const state = usePersonalQuery<
     PrivatePage<Membership | Follow | RegisteredActivity>
   >(token, `me/${kind}?page=${page}&limit=12`);
-  const titles = {
-    clubs: "CLB tham gia",
-    follows: "Đang quan tâm",
-    registrations: "Hoạt động đã đăng ký",
-  };
   return (
     <>
-      <div className="ps-heading">
-        <div>
-          <h1>{titles[kind]}</h1>
-          <p>
-            {kind === "clubs"
-              ? "Vai trò được xác định riêng trong từng CLB."
-              : kind === "follows"
-                ? "Lưu một CLB để tìm lại. Quan tâm không đồng nghĩa là thành viên."
-                : "Theo dõi đăng ký và mở chi tiết để quản lý việc tham gia."}
-          </p>
-        </div>
-        {kind === "clubs" && (
-          <Link className="ps-primary" to="/me/club-requests/new">
-            Tạo câu lạc bộ ↗
-          </Link>
-        )}
-      </div>
+      {kind === "clubs" && <Link className="ps-primary" to="/me/club-requests/new">Tạo câu lạc bộ ↗</Link>}
       <p className="ps-count" hidden={kind === "follows" && state.data?.total === 0}>
         {state.data ? `${state.data.total} mục · Trang ${page}` : "Đang tải…"}
       </p>
@@ -207,7 +174,7 @@ export function PersonalLists({
                   <div className="ps-follow-copy">
                     <div className="ps-follow-identity">
                       <ContentImage src={item.club.logo_url} alt="" className="ps-follow-logo" />
-                      <h2><Link to={`/clubs/${item.club.club_id}`}>{item.club.name}</Link></h2>
+                      <h2><Link to={`/clubs/${item.club.club_id}`}>{clubDisplayName(item.club.club_id, item.club.name)}</Link></h2>
                     </div>
                     <p className="ps-follow-status">Đang quan tâm</p>
                     {item.club.summary && <p className="ps-follow-summary">{item.club.summary}</p>}
@@ -228,7 +195,7 @@ export function PersonalLists({
                   <div>
                     <h2>
                       <Link to={`/clubs/${item.club.club_id}`}>
-                        {item.club.name}
+                        {clubDisplayName(item.club.club_id, item.club.name)}
                       </Link>
                     </h2>
                     <p>
@@ -274,8 +241,8 @@ export function PersonalLists({
                   </h2>
                   <p>
                     {item.activity
-                      ? `${item.activity.club_name} · ${publicDate(item.activity.starts_at)}`
-                      : "Lịch sử đăng ký vẫn được giữ; nội dung riêng tư không hiển thị."}
+                      ? `${clubDisplayName(item.activity.club_id, item.activity.club_name)} · ${publicDate(item.activity.starts_at)}`
+                      : ""}
                   </p>
                   {item.activity?.lifecycle_status === "cancelled" && (
                     <p>Hoạt động đã bị hủy bởi CLB.</p>
@@ -300,7 +267,7 @@ export function PersonalLists({
             kind === "clubs"
               ? "Bạn chưa là thành viên CLB nào. Hãy khám phá cộng đồng và tìm hiểu cách tham gia từ từng CLB."
               : kind === "follows"
-                ? "Chưa có CLB quan tâm. Mở trang CLB và bấm Quan tâm để lưu tại đây."
+                ? "Chưa có CLB quan tâm."
                 : kind === "registrations"
                   ? "Bạn chưa có đăng ký hoạt động nào."
                   : "Bạn chưa gửi đề nghị thành lập CLB."
@@ -348,7 +315,7 @@ export function PersonalOverview({
         <div>
           <span className="ps-overview-eyebrow">MỖI NGÀY, MỘT KẾT NỐI MỚI</span>
           <h1>Chào {firstName}, ngày mới tốt lành!</h1>
-          <p>Đây là những điều đang diễn ra trong cộng đồng của bạn.</p>
+
         </div>
         <Link className="ps-primary" to="/clubs">Khám phá CLB <ArrowRight size={18} /></Link>
       </section>
@@ -360,7 +327,7 @@ export function PersonalOverview({
       </section>
       <Link className="ps-journey-banner" to="/activities">
         <Sparkle size={31} aria-hidden="true" />
-        <span><strong>Hành trình của bạn đang tiếp diễn</strong><small>Đừng bỏ lỡ những người bạn mới và các trải nghiệm thú vị.</small></span>
+        <span><strong>Hành trình của bạn đang tiếp diễn</strong></span>
         <span className="ps-journey-action">Khám phá hoạt động <ArrowRight size={17} /></span>
       </Link>
       <section className="ps-community-section">
@@ -373,7 +340,7 @@ export function PersonalOverview({
                 alt=""
                 fallbackText={m.club.name.trim().charAt(0).toLocaleUpperCase("vi-VN")}
               />
-              <span><strong>{m.club.name}</strong><small>{m.role === "chairperson" ? "Chủ nhiệm" : m.role === "head" ? "Trưởng ban" : "Thành viên"}</small></span>
+              <span><strong>{clubDisplayName(m.club.club_id, m.club.name)}</strong><small>{m.role === "chairperson" ? "Chủ nhiệm" : m.role === "head" ? "Trưởng ban" : "Thành viên"}</small></span>
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           ))}</div>

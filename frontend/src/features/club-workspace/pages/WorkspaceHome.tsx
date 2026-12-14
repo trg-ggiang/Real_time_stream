@@ -103,9 +103,7 @@ export function ClubInformation() {
             </label>
           ))}
           {(['logo_url', 'cover_url'] as const).map(key => <ImageUpload key={key} token={token} label={key === 'logo_url' ? 'Logo CLB' : 'Ảnh bìa CLB'} value={values[key]} disabled={membership.role !== 'chairperson' || mutation.busy || uploading} onBusyChange={setUploading} onChange={url => { setValues(v => ({ ...v, [key]: url })); setDirty(true); setMessage(''); }} />)}
-          <p className="cw-muted">
-            Chọn ảnh từ thiết bị; hệ thống tự lưu đường dẫn ảnh. Chỉ chủ nhiệm được lưu các thay đổi này.
-          </p>
+
           {membership.role === "chairperson" && (
             <button className="cw-primary" disabled={!dirty || mutation.busy || uploading}>
               Lưu thông tin
@@ -133,19 +131,13 @@ export function ReviewHome() {
       <div className="cw-heading">
         <div>
           <h1>Những nội dung chờ duyệt</h1>
-          <p>
-            Quyết định trong CLB này; không phải hàng đợi admin duyệt thành lập
-            CLB.
-          </p>
+
         </div>
       </div>
       <div className="cw-home-grid">
         <section className="cw-panel">
           <h2>Bài viết</h2>
-          <p>
-            Đọc bản gửi của thành viên, duyệt đăng hoặc yêu cầu chỉnh sửa kèm lý
-            do.
-          </p>
+
           <Link
             className="cw-link"
             to={`/workspace/${clubId}/posts?list=review`}
@@ -155,10 +147,7 @@ export function ReviewHome() {
         </section>
         <section className="cw-panel">
           <h2>Hoạt động</h2>
-          <p>
-            Kiểm tra thời gian, địa điểm và thông tin đăng ký trước khi công
-            khai.
-          </p>
+
           <Link
             className="cw-link"
             to={`/workspace/${clubId}/activities?list=review`}

@@ -1,0 +1,43 @@
+﻿---
+title: Cân đối thanh tìm kiếm hoạt động
+description: Tinh chỉnh bố cục tab và bộ lọc hoạt động CLB trên desktop và mobile.
+---
+
+## Thông tin phiên
+
+- Session ID: 2026-12-01-02
+- Thời gian bắt đầu/kết thúc: Không có dữ liệu bắt đầu; hoàn tất 2026-12-01 +07:00
+- Agent: Codex
+- Phase: 04 — API và React nền tảng
+- Kết quả phiên: Completed
+- Trạng thái phase sau phiên: In Progress
+
+## Mục tiêu và phạm vi được giao
+
+Cân đối cách trình bày tab, tìm kiếm và bộ lọc thời gian trên danh sách hoạt động CLB.
+
+## Công việc hoàn thành
+
+- Tạo nền riêng cho nhóm tab và trạng thái tab đang chọn để phân cấp thị giác rõ hơn.
+- Cân lại tỷ lệ tìm kiếm/thời gian, chiều cao và khoảng cách của các trường điều khiển.
+- Chuyển bộ lọc sang hàng riêng ở màn hình vừa; xếp thành một cột trên màn hình rất hẹp.
+- Thay đổi: `frontend/src/features/club-workspace/workspace.css`.
+
+## Kiểm tra
+
+| Lệnh hoặc kiểm tra | Kết quả | Ghi chú |
+| --- | --- | --- |
+| Kiểm tra trình duyệt | Skipped | Chưa mở giao diện để xác nhận trực quan |
+| `git diff --check` | Pending | Sẽ ghi kết quả sau khi chạy |
+
+## Quyết định và lý do
+
+Giữ nguyên hành vi và cấu trúc biểu mẫu; chỉ thay đổi tỷ lệ, khoảng cách, trạng thái và breakpoint CSS.
+
+## Blocker và việc chưa hoàn thành
+
+Chưa xác nhận trực quan trên trình duyệt.
+
+## Bước tiếp theo
+
+Rà trang Hoạt động CLB ở chiều rộng desktop, tablet và mobile để xác nhận breakpoint và độ vừa của nhãn tab.

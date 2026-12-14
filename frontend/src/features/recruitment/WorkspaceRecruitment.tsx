@@ -1,3 +1,4 @@
+import { Interviews } from './Interviews';
 import { ConfirmationDialog } from '../../shared/components/ConfirmationDialog';
 import { ImageFilePicker } from '../../shared/components/ImageFilePicker';
 import { PersonalState } from '../personal/components/PersonalState';
@@ -43,7 +44,7 @@ export function WorkspaceRecruitment() {
  const loading=!state.data&&!state.error;
  return <section className="recruit recruit-workspace recruit-campaigns">
   <header className="cw-heading">
-   <div><h1>Tuyển thành viên</h1><p>Xem các đợt tuyển và hồ sơ ứng tuyển của CLB.</p></div>
+   <div><h1>Tuyển thành viên</h1></div>
    {canCreate&&<Link className="cw-primary" to={`${base}/new`}>Tạo đợt tuyển ↗</Link>}
   </header>
   <nav className="cw-tabs recruit-campaign-filters" aria-label="Lọc đợt tuyển">
@@ -117,7 +118,7 @@ function Editor({token,clubId,initial,readOnly=false}:{token:string;clubId:strin
   </>}
  </section>}
 <nav className="recruit-section-links" aria-label="Các phần của đợt tuyển"><a href="#recruit-campaign-info">Thông tin đợt tuyển</a><a href="#recruit-campaign-forms">Ban và biểu mẫu</a></nav><form onSubmit={save}><fieldset disabled={mutation.busy||frozen} className="recruit-fields"><section className="recruit-panel" id="recruit-campaign-info"><h2>Thông tin đợt tuyển</h2><label>Tiêu đề đợt tuyển<input required minLength={2} maxLength={200} value={title} onChange={e=>setTitle(e.target.value)} /></label><label>Tóm tắt<textarea maxLength={500} value={summary} onChange={e=>setSummary(e.target.value)} /></label><div className="recruit-grid"><label>Bắt đầu nhận đơn<input required type="datetime-local" value={opens} onChange={e=>setOpens(e.target.value)} /></label><label>Kết thúc nhận đơn<input required type="datetime-local" value={closes} onChange={e=>setCloses(e.target.value)} /></label></div><label>Nội dung chi tiết (hỗ trợ Markdown)<textarea required minLength={10} maxLength={50000} rows={8} value={description} onChange={e=>setDescription(e.target.value)} /></label><label>Ảnh bìa (JPG, PNG, WebP, tối đa 5 MB)<ImageFilePicker hasImage={Boolean(cover||c?.cover_url)} accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f&&f.size>5242880){mutation.setError('Ảnh tối đa 5 MB.');e.target.value='';return;}setCover(f);}} /></label>{cover&&<p>Ảnh đã chọn: {cover.name}. Ảnh được tải khi lưu.</p>}{c?.cover_url&&<img className="recruit-cover" src={c.cover_url} alt="Ảnh bìa đợt tuyển" />}</section>
- <section className="recruit-panel" id="recruit-campaign-forms"><h2>Ban và biểu mẫu ứng tuyển</h2><p>Chọn ban thường đang hoạt động. Mỗi ban có biểu mẫu ứng tuyển riêng.</p><State {...depts} /><div className="recruit-department-picker"><label>Chọn ban<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Chọn ban</option>{depts.data?.items.filter(d=>d.status==='active'&&!d.is_management&&!departments.some(x=>x.department_id===d.department_id)).map(d=><option key={d.department_id} value={d.department_id}>{d.name}</option>)}</select></label><button type="button" disabled={!selected} onClick={addDepartment}>Thêm ban</button></div>{depts.data&&!depts.data.items.some(d=>!d.is_management&&d.status==='active')&&<p>Chưa có ban thường hoạt động. Tạo ban tại Khác → Cơ cấu CLB trước.</p>}
+ <section className="recruit-panel" id="recruit-campaign-forms"><h2>Ban và biểu mẫu ứng tuyển</h2><State {...depts} /><div className="recruit-department-picker"><label>Chọn ban<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Chọn ban</option>{depts.data?.items.filter(d=>d.status==='active'&&!d.is_management&&!departments.some(x=>x.department_id===d.department_id)).map(d=><option key={d.department_id} value={d.department_id}>{d.name}</option>)}</select></label><button type="button" disabled={!selected} onClick={addDepartment}>Thêm ban</button></div>{depts.data&&!depts.data.items.some(d=>!d.is_management&&d.status==='active')&&<p>Chưa có ban thường hoạt động. Tạo ban tại Khác → Cơ cấu CLB trước.</p>}
  {departments.map((d,i)=><details className="recruit-department" key={d.department_id} open={i===0||undefined} onInvalidCapture={e=>{ e.currentTarget.open=true; }}><summary>{d.club_departments?.name||depts.data?.items.find(x=>x.department_id===d.department_id)?.name||'Ban tuyển'}</summary><label>Mô tả công việc của ban<textarea required maxLength={20000} value={d.description} onChange={e=>setDepartments(old=>old.map((x,n)=>n===i?{...x,description:e.target.value}:x))} /></label><FormBuilder questions={d.questions} disabled={mutation.busy||frozen} onChange={questions=>setDepartments(old=>old.map((x,n)=>n===i?{...x,questions}:x))} />{!d.recruitment_department_id&&<button type="button" onClick={async()=>{if(await confirmAction('Gỡ ban và biểu mẫu của ban khỏi bản nháp?',true))setDepartments(old=>old.filter(item=>item.department_id!==d.department_id));}}>Gỡ ban khỏi bản nháp</button>}</details>)}</section>
  {!frozen&&<div className="recruit-actions recruit-editor-actions"><button disabled={!departments.length} type="submit" value="draft">Lưu nháp</button><button disabled={!departments.length} className="recruit-primary" type="submit" value="publish">Gửi duyệt</button></div>}</fieldset></form>
  {mutation.error&&<p className="recruit-error" role="alert">{mutation.error} {c&&<button onClick={()=>window.location.reload()}>Tải lại dữ liệu</button>}</p>}{message&&<p role="status">{message}</p>}</section>;
@@ -133,34 +134,42 @@ export function RecruitmentQueue() {
  const status=requested && Object.hasOwn(reviewFilters,requested) ? requested : 'submitted';
  const base=`/workspace/${clubId}/recruitments/${campaignId}`;
  const path=`workspace/${clubId}/recruitments/${campaignId}`;
+ const [scheduleRevision,setScheduleRevision]=useState(0);
  const state=useRecruitment<Page<Application>>(`${path}/applications?page=${page}&status=${status}`,token);
 
  return <section className="recruit recruit-workspace recruit-queue">
   <Link className="recruit-back" to={`/workspace/${clubId}/recruitments`}>← Các đợt tuyển</Link>
   <header className="cw-heading"><div><h1>Đơn ứng tuyển</h1>
-   {membership.role==='head'&&<p>Các đơn ứng tuyển vào ban bạn phụ trách.</p>}
+
   </div></header>
-  <div className="recruit-filter-bar" role="group" aria-label="Lọc đơn theo trạng thái">
-   {Object.entries(reviewFilters).map(([value,label])=><button key={value} type="button" aria-pressed={status===value}
-    onClick={()=>setParams({status:value,page:'1'})}>{label}</button>)}
-  </div>
+  <Interviews key={path+scheduleRevision} token={token} path={path} manager/>
+  <h2 className="recruit-applicant-title">Hồ sơ ứng viên</h2>
+  <div className="applicant-results">
+  <nav className="cw-tabs recruit-campaign-filters" aria-label="Lọc đơn theo trạng thái">
+   {Object.entries(reviewFilters).map(([value,label])=><Link key={value}
+    to={`?status=${value}&page=1`} aria-current={status===value?'page':undefined}>{label}</Link>)}
+  </nav>
   <State {...state} />
   {state.data&&<>
-   <p className="recruit-result-count" role="status">{state.data.total} đơn</p>
-   {state.data.items.length ? <div className="recruit-rows">{state.data.items.map(a=>
-    <article className="recruit-panel recruit-row" key={a.application_id+':'+a.updated_at}>
-     <div><span className="recruit-badge" data-status={a.status}>{statusLabel(a.status)}</span>
+   {state.data.items.length ? <div className="cw-content-list recruit-campaign-cards applicant-cards">{state.data.items.map(a=>
+    <article key={a.application_id+':'+a.updated_at}>
+     <div className="recruit-campaign-copy"><span className="recruit-badge" data-status={a.status}>{statusLabel(a.status)}</span>
       <h2>{a.profile_snapshot?.full_name||'Ứng viên'}</h2>
       <p>{[a.profile_snapshot?.student_code,a.profile_snapshot?.email].filter(Boolean).join(' · ')}</p>
-      <p className="recruit-muted">Ngày nộp {dateLabel(a.submitted_at)}</p>
+      <small>Ngày nộp {dateLabel(a.submitted_at)}</small>
      </div>
-     <DecisionControls application={a} path={path} token={token} reload={state.retry}
+     <DecisionControls application={a} path={path} token={token} reload={()=>{state.retry();setScheduleRevision(n=>n+1);}}
       detailHref={`${base}/applications/${a.application_id}?${new URLSearchParams({status,page:String(page)})}`} />
     </article>)}</div> : <div className="recruit-panel recruit-empty"><h2>{status==='submitted'?'Đã hết đơn chờ duyệt':'Chưa có đơn ở trạng thái này'}</h2>
     {status!=='all'&&<button type="button" onClick={()=>setParams({status:'all',page:'1'})}>Xem tất cả đơn</button>}
    </div>}
-   {(page>1||state.data.hasMore)&&<Pager page={page} more={state.data.hasMore} onPage={n=>setParams({status,page:String(n)})} />}
+   <nav className="cw-pagination" aria-label="Phân trang hồ sơ">
+    <PaginationButton direction="previous" disabled={page===1} onClick={()=>setParams({status,page:String(page-1)})} />
+    <span>Trang {page}</span>
+    <PaginationButton direction="next" disabled={!state.data.hasMore} onClick={()=>setParams({status,page:String(page+1)})} />
+   </nav>
   </>}
+  </div>
  </section>;
 }
 export function DecisionControls({application:a,path,token,reload,detailHref}:{application:Application;path:string;token:string;reload:()=>void;detailHref?:string}) {

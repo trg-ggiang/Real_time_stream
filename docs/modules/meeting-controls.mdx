@@ -3,6 +3,15 @@ title: Backend điều khiển meeting
 description: API tạo meeting, session, duyệt người tham gia và mute micro.
 ---
 
+## Về Không gian CLB và Picture-in-Picture
+
+- **Về Không gian CLB** đưa bạn về workspace trong cùng tab, giữ nguyên cuộc gọi và trạng thái mic/camera. Thanh **Đang trong cuộc họp** cho phép **Mở lại phòng** hoặc **Rời cuộc họp** ngay cả khi trình duyệt không hỗ trợ PiP.
+- **Picture-in-Picture** trên thanh điều khiển mở cửa sổ nổi khi trình duyệt hỗ trợ Document PiP. Bấm nút trên ô camera hoặc màn hình chia sẻ để chọn đúng video. Với trình duyệt chỉ hỗ trợ API PiP video, dùng nút trên từng ô đang có video. Chủ phòng, điều hành và thành viên có cùng thao tác PiP. Quyền bắt đầu chia sẻ màn hình vẫn theo cấu hình cuộc họp.
+- Mở PiP bằng thao tác bấm trước khi về Không gian CLB hoặc đổi tab. PiP là cửa sổ duy nhất hiển thị video ngoài phòng. Khi đóng PiP, bạn vẫn có thể điều khiển việc mở lại hoặc rời phòng từ thanh trạng thái. Phiên kết thúc hoặc thiết bị bị ngắt khỏi phòng sẽ đóng cả thanh trạng thái và cửa sổ PiP.
+- Phản hồi ngắn như timeout, lỗi thiết bị và cảnh báo token tự ẩn sau 5 giây. Lỗi trong hộp thoại xác nhận vẫn hiện cạnh thao tác. Khi cần sao chép link thủ công, popup giữ link cho đến khi đóng.
+
+[Kiểm thử thanh trạng thái và PiP](/work-logs/2026-11-25-01-phase-05-meeting-call-status) · [Kiểm thử thông báo](/work-logs/2026-11-22-24-phase-05-meeting-notifications).
+
 ## Quy tắc nghiệp vụ
 
 Backend dùng JWT ứng dụng do NestJS phát hành (`Authorization: Bearer ...`) và lấy định danh từ `users.user_id`. Supabase service-role key và LiveKit API secret chỉ được dùng ở backend. Code meeting tuân theo schema DB hiện có; không yêu cầu áp dụng migration cũ `202611070001_meeting_controls.sql` cho database mới.
@@ -60,10 +69,10 @@ Chat kiểm tra membership CLB còn active khi xác thực và kiểm tra lại 
 
 Ví dụ: `FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10`. Thời lượng mỗi lần lặp được lấy từ `scheduledEndAt - scheduledStartAt` của session đầu.
 
-## Giới hạn cần biết
+## Giới hạn backend
 
-- Frontend hiện vẫn gọi `/api/livekit/token` cho room cố định, chưa gọi các meeting endpoints ở trên.
-- Chưa kết nối Supabase/LiveKit development trong lượt triển khai này; chưa xác minh trực tiếp nullable/default/foreign key/RLS trên DB.
+- Trang họp hiện dùng `POST /api/meetings/:code/join` cho buổi họp động. Endpoint `/api/livekit/token` phục vụ PoC và tương thích cũ.
+- Ở mốc triển khai backend ban đầu, chưa xác minh trực tiếp nullable, default, khóa ngoại và RLS trên Supabase development.
 - Việc kết thúc session là thao tác API của host/moderator. Chưa có worker tự kết thúc đúng giờ hoặc LiveKit webhook để dọn attendance khi mất mạng đột ngột.
 - Tạo meeting và thêm owner membership là hai request DB; nếu bước sau lỗi, cleanup meeting là best-effort, chưa có transaction RPC.
 - Code không tự áp dụng migration cũ. Migration ấy thêm capacity/self-unmute không thuộc ERD hiện được dùng.
