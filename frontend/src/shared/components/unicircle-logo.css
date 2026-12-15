@@ -6,7 +6,6 @@
   aspect-ratio: 3.92;
   overflow: hidden;
   vertical-align: middle;
-  border-radius: 0.16em;
 }
 
 .uni-brand > img {
@@ -16,5 +15,6 @@
   inline-size: 116%;
   max-inline-size: none;
   block-size: auto;
+  filter: url("/images/brand/wordmark-filter.svg#remove-white");
   transform: translate(-50%, -50%);
 }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <filter id="remove-white" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" type="matrix"
+      values="0 0 0 0 0
+              0 0 0 0 0
+              0 0 0 0 0
+              -1.7008 -5.7216 -0.5776 0 7.68"
+      result="ink-mask"/>
+    <feComposite in="SourceGraphic" in2="ink-mask" operator="in"/>
+  </filter>
+</svg>

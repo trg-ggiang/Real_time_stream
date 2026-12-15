@@ -33,13 +33,13 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 25%;
-  background: #fff;
 }
 .uca-avatar::before {
   position: absolute;
   inset: 8%;
   content: "";
   background: url("/images/brand/unicircle.png") 48% 46.25% / 476.28% auto no-repeat;
+  filter: url("/images/brand/wordmark-filter.svg#remove-white");
   clip-path: polygon(55% 0, 100% 0, 100% 30%, 79% 42%, 79% 100%, 0 100%, 0 48%, 15% 26%, 55% 16%);
 }
 .uca-launch .uca-avatar {
@@ -154,7 +154,6 @@
 }
 .uca-answer > .uca-avatar {
   inline-size: 22px;
-  box-shadow: 0 0 0 1px #e1e8f2;
 }
 .uca-answer p {
   white-space: pre-wrap;
