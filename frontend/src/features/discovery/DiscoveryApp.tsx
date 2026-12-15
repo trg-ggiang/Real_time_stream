@@ -1,3 +1,4 @@
+import { ClubAssistant } from "./components/ClubAssistant";
 import { UniCircleLogo } from "../../shared/components/UniCircleLogo";
 import { authFormHref } from "../auth/redirect";
 import { useEffect, useRef, useState } from "react";
@@ -331,6 +332,8 @@ export function DiscoveryApp({
           </div>
         </div>
       </footer>
+      {(isHome || /^\/(clubs|activities|posts|recruitments)(\/[^/]+)?$/.test(location.pathname)) &&
+        <ClubAssistant key={viewer?.displayName ?? "guest"} />}
     </div>
   );
 }
