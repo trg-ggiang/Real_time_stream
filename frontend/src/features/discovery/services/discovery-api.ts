@@ -1,6 +1,7 @@
 import {
   clubDisplayName,
   matchingAliases,
+  nameMatch,
 } from "../../../shared/lib/club-display";
 import { activityTitle } from "../../../shared/lib/content-format";
 import { publicGet } from "../../../shared/api/public-http";
@@ -65,7 +66,11 @@ export async function getCollection(
   params: string,
   signal: AbortSignal,
 ) {
-  const data = await publicGet<PublicPage>(`${kind}?${params}`, signal);
+  const query = new URLSearchParams(params);
+  const term = query.get("q")?.trim();
+  const matches = kind === "clubs" ? matchingAliases(term || "") : [];
+  const names = publicGet<PublicPage>(kind + "?" + params, signal);
+  const data = await names;
   if (
     !Array.isArray(data.items) ||
     typeof data.hasMore !== "boolean" ||
@@ -73,8 +78,11 @@ export async function getCollection(
   ) {
     throw new Error("Dữ liệu chưa hợp lệ. Vui lòng thử tải lại.");
   }
-  const query = new URLSearchParams(params);
-  const matches = kind === "clubs" ? matchingAliases(query.get("q") || "") : [];
+
+  if (kind === "clubs" && term && term.length <= 3 && data.page === 1 && !data.hasMore) {
+    data.items = data.items.filter(item => nameMatch(item.name ?? "", term));
+    data.total = data.items.length;
+  }
   if (matches.length) {
     // Append matching aliases after ordinary results, retaining category filters.
     const extra = await Promise.all(

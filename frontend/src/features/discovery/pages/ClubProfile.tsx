@@ -39,15 +39,6 @@ export function ClubProfile({ item }: { item: PublicItem }) {
       </Link>
       <header className="club-intro">
         <div className="club-heading">
-          {item.logo_url &&
-            item.cover_url &&
-            item.logo_url !== item.cover_url && (
-              <ContentImage
-                src={item.logo_url}
-                className="club-emblem"
-                showFallbackText={false}
-              />
-            )}
           <h1>{item.name}</h1>
         </div>
         <ContentImage
@@ -58,7 +49,6 @@ export function ClubProfile({ item }: { item: PublicItem }) {
           }
           src={
             item.cover_url ||
-            item.logo_url ||
             "/images/guest/campus-bright-1000.jpg"
           }
           alt={item.name}

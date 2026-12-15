@@ -1,0 +1,423 @@
+.dc-app .uca-launch,
+.dc-app .uca {
+  position: fixed;
+  z-index: 60;
+  right: clamp(16px, 2vw, 32px);
+  bottom: max(22px, env(safe-area-inset-bottom));
+  box-shadow:
+    0 14px 48px #0e274638,
+    0 2px 8px #0e274617;
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+.dc-app .uca-launch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 19px 13px 15px;
+  color: white;
+  background: #174ca7;
+  border: 1px solid #ffffff70;
+  border-radius: 32px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.dc-app .uca-launch:hover {
+  background: #133974;
+  transform: translateY(-2px);
+}
+.uca-avatar {
+  position: relative;
+  display: block;
+  flex: none;
+  inline-size: 32px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 25%;
+}
+.uca-avatar::before {
+  position: absolute;
+  inset: 8%;
+  content: "";
+  background: url("/images/brand/unicircle.png") 48% 46.25% / 476.28% auto no-repeat;
+  filter: url("/images/brand/wordmark-filter.svg#remove-white");
+  clip-path: polygon(55% 0, 100% 0, 100% 30%, 79% 42%, 79% 100%, 0 100%, 0 48%, 15% 26%, 55% 16%);
+}
+.uca-launch .uca-avatar {
+  inline-size: 25px;
+}
+.dc-app .uca {
+  width: min(402px, calc(100vw - 32px));
+  height: min(602px, calc(100dvh - 52px));
+  display: flex;
+  flex-direction: column;
+  background: white;
+  color: #152c50;
+  border: 1px solid #dce4ee;
+  border-radius: 22px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.dc-app .uca button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.uca .uca-head {
+  background: #112e5d;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 14px 16px 21px;
+}
+.uca-head div {
+  flex: 1;
+}
+.uca-head strong {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.uca small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.dc-app .uca-head button {
+  width: 34px;
+  height: 34px;
+}
+.dc-app .uca-head button:hover {
+  background: #ffffff24;
+}
+.uca-log {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 19px;
+  scrollbar-width: thin;
+}
+.dc-app .uca-start h2 {
+  font-size: 22px;
+  margin: 6px 0 8px;
+  color: #152c50;
+}
+.dc-app .uca-start button {
+  width: 100%;
+  padding: 15px 12px;
+  text-align: left;
+  gap: 12px;
+  border: 1px solid #dce4ee;
+  border-radius: 13px;
+  margin-bottom: 9px;
+  font-weight: 500;
+}
+.uca-start button span {
+  flex: 1;
+}
+.uca-start button svg,
+.uca-card svg {
+  color: #235cb3;
+}
+.dc-app .uca-start button:hover,
+.dc-app .uca-card:hover,
+.dc-app .uca-follow button:hover {
+  background: #eef5ff;
+  border-color: #afc9ed;
+  text-decoration: none;
+}
+.uca-turn + .uca-turn {
+  margin-top: 22px;
+}
+.uca-question {
+  width: fit-content;
+  max-width: 86%;
+  margin: 0 0 18px auto;
+  background: #2157ac;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 17px 17px 4px 17px;
+  white-space: pre-wrap;
+}
+.uca-answer {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 9px;
+}
+.uca-answer > .uca-avatar {
+  inline-size: 22px;
+}
+.uca-answer p {
+  white-space: pre-wrap;
+}
+.dc-app .uca-answer button {
+  color: #2157ac;
+  font-weight: 600;
+}
+.dc-app .uca-card {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 17px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+  padding: 11px;
+  border: 1px solid #d6e1f0;
+  border-radius: 13px;
+  line-height: 1.4;
+}
+.uca-card img,
+.uca-card .dc-image-fallback {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  font-size: 12px;
+}
+.uca-card small {
+  margin-top: 4px;
+  color: #546984;
+}
+.uca-follow {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 0;
+  flex-wrap: wrap;
+}
+.dc-app .uca-follow button {
+  color: #20539e;
+  border: 1px solid #d6e1f0;
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 20px;
+}
+.uca form {
+  padding: 14px 15px 13px;
+}
+.uca form > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #bdcde1;
+  border-radius: 15px;
+  padding: 10px 11px 10px 15px;
+}
+.uca form > div:focus-within {
+  border-color: #3970bf;
+  box-shadow: 0 0 0 3px #3970bf12;
+}
+.dc-app .uca textarea {
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  height: 44px;
+  flex: 1;
+  font: inherit;
+  line-height: 22px;
+  color: #152c50;
+  background: white;
+  box-shadow: none;
+}
+.dc-app .uca form button {
+  width: 36px;
+  height: 36px;
+  background: #2157ac;
+  color: white;
+  border-radius: 50%;
+}
+.dc-app .uca form button:disabled {
+  background: #e6edf7;
+  color: #647b99;
+  cursor: default;
+  opacity: 1;
+}
+.uca form small {
+  color: #60708a;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 11px;
+}
+@media (max-width: 540px) {
+  .dc-app .uca {
+    width: 100%;
+    right: 0;
+    bottom: 0;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dc-app .uca textarea {
+    font-size: 16px;
+  }
+  .dc-app .uca-launch {
+    font-size: 13px;
+    padding: 11px 14px;
+  }
+  .dc-app .uca-head {
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .uca {
+    animation: uca-in 0.18s ease-out;
+  }
+  @keyframes uca-in {
+    from {
+      opacity: 0;
+      transform: translateY(9px);
+    }
+  }
+}
+
+.uca-advice {
+  padding: 10px 16px 0;
+  border-top: 1px solid #e1e9f4;
+  max-height: 26dvh;
+  overflow: auto;
+}
+@media (min-width: 541px) {
+  .dc-app .uca-guided {
+    height: min(700px, calc(100dvh - 52px));
+  }
+}
+.uca-guided .uca-log {
+  padding-block: 14px;
+}
+.uca-guided .uca-card {
+  margin-top: 7px;
+  padding: 8px 10px;
+}
+.uca-guided .uca-question {
+  margin-bottom: 12px;
+}
+.uca-guided form {
+  padding-top: 10px;
+}
+.uca-guided .uca-log {
+  min-height: 0;
+}
+.uca-advice p {
+  font-weight: 600;
+}
+.uca-advice .uca-follow {
+  padding: 8px 0 0;
+}
+.dc-app .uca-advice button {
+  font-size: 13px;
+  padding: 7px 11px;
+  background: #f3f7fe;
+}
+
+.dc-app .uca {
+  container-type: size;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 52px);
+}
+.dc-app .uca[data-compact="true"] {
+  width: 330px;
+  height: 400px;
+}
+.uca .uca-head {
+  padding-left: 32px;
+}
+.uca-grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  cursor: nwse-resize;
+  touch-action: none;
+  user-select: none;
+  color: #bcd4f9;
+}
+.uca-grip:hover,
+.uca-grip:focus-visible {
+  color: white;
+  background: #ffffff20;
+  border-bottom-right-radius: 12px;
+}
+.uca .uca-log {
+  min-height: 0;
+}
+@container (max-height: 510px) {
+  .uca .uca-head {
+    padding-block: 8px;
+    gap: 5px;
+  }
+  .uca .uca-log {
+    padding: 12px;
+  }
+  .uca .uca-start h2 {
+    margin-top: 0;
+    font-size: 18px;
+  }
+  .dc-app .uca-start button {
+    padding: 9px;
+    gap: 7px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .uca .uca-follow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 6px 10px;
+    scrollbar-width: thin;
+  }
+  .dc-app .uca-follow button {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 5px 9px;
+  }
+  .uca .uca-advice {
+    padding: 0;
+  }
+  .uca .uca-advice p {
+    display: none;
+  }
+  .uca form {
+    padding: 6px 10px;
+  }
+  .uca form > div {
+    padding: 4px 7px 4px 10px;
+  }
+  .dc-app .uca textarea {
+    height: 32px;
+    padding-block: 5px;
+  }
+  .uca form small {
+    margin-top: 4px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 540px) {
+  .dc-app .uca {
+    width: 100% !important;
+    max-width: 100%;
+    max-height: 100dvh;
+  }
+  .dc-app .uca[data-compact="true"] {
+    height: min(400px, 52dvh);
+  }
+  .dc-app .uca[data-compact="true"],
+  .dc-app .uca[style] {
+    border-radius: 18px 18px 0 0;
+  }
+  .uca-grip {
+    cursor: ns-resize;
+  }
+}

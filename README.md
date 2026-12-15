@@ -37,6 +37,10 @@ JWT_SECRET=
 
 Giữ `POC_ENABLED=true`, `LIVEKIT_ROOM_NAME=media-test-room`. `JWT_SECRET` cần chuỗi ngẫu nhiên ít nhất 32 ký tự, giữ ổn định giữa các lần khởi động. Secret chỉ ở backend. Backend yêu cầu cấu hình Supabase/JWT ngay khi khởi động; không dùng Supabase Auth ở FE. `VITE_API_URL` để trống để gọi `/api` cùng origin qua Vite proxy; `API_PROXY_TARGET=http://127.0.0.1:3000` là địa chỉ backend cục bộ.
 
+## Tìm CLB theo sở thích
+
+Đặt `GEMINI_API_KEY` trong `backend/.env` hoặc biến môi trường server. Dùng `gemini-embedding-2` cho câu hỏi và hồ sơ CLB công khai. Model diễn giải bổ sung mặc định là `gemini-3.1-flash-lite`, có thể đổi qua `CLUB_SEARCH_AI_MODEL`. Mở “Hỏi uniCircle AI” ở góc phải trang khám phá. Thanh tìm tên không gọi Gemini. Trợ lý dùng dữ liệu công khai dự phòng khi model không khả dụng. Để tái sử dụng vector sau khi restart, chạy một lần [migration pgvector](supabase/migrations/202612150001_club_embeddings.sql) trước khi khởi động backend. [Luồng và giới hạn](docs/work-logs/2026-12-15-01-phase-04-ai-club-search.mdx).
+
 ## Chạy cục bộ
 
 Hai terminal tại thư mục gốc:

@@ -162,6 +162,10 @@ button.secondary {
   height: min(60vh, 540px);
   min-height: 280px;
 }
+.meeting-layout-options { display: flex; flex: 1; flex-direction: column; align-items: stretch; min-width: 0; gap: 8px; }
+.meeting-layout-options > button { align-self: flex-end; }
+.meeting-focus-camera { display: grid; min-width: 0; min-height: 0; }
+.meeting-layout-options .meeting-camera-sidebar > * { flex: 1; min-height: 0; }
 .screen-share-stage { margin-bottom: 16px; min-width: 0; }
 .screen-share-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
 .screen-share-heading label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

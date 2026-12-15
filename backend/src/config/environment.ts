@@ -1,3 +1,9 @@
+function positiveInteger(env: Record<string, unknown>, key: string, fallback: number) {
+  const value = Number(env[key] ?? fallback);
+  if (!Number.isSafeInteger(value) || value < 1) throw new Error(`${key} must be a positive integer.`);
+  return value;
+}
+
 export function validateEnvironment(env: Record<string, unknown>) {
   for (const key of ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'JWT_SECRET']) {
     if (!String(env[key] ?? '').trim()) throw new Error(`${key} is required.`);
@@ -38,6 +44,18 @@ export function validateEnvironment(env: Record<string, unknown>) {
       'Development PoC token issuance must not be enabled in production.',
     );
   }
+  const mediaPolicy = {
+    focusParticipants: positiveInteger(env, 'MEETING_FOCUS_PARTICIPANTS', 5),
+    reducedParticipants: positiveInteger(env, 'MEETING_REDUCED_PARTICIPANTS', 12),
+    reducedCameras: positiveInteger(env, 'MEETING_REDUCED_CAMERAS', 6),
+    essentialParticipants: positiveInteger(env, 'MEETING_ESSENTIAL_PARTICIPANTS', 20),
+    essentialCameras: positiveInteger(env, 'MEETING_ESSENTIAL_CAMERAS', 10),
+  };
+  if (mediaPolicy.focusParticipants >= mediaPolicy.reducedParticipants ||
+      mediaPolicy.reducedParticipants >= mediaPolicy.essentialParticipants ||
+      mediaPolicy.reducedCameras >= mediaPolicy.essentialCameras) {
+    throw new Error('Meeting media thresholds must increase with each load level.');
+  }
   return {
     ...env,
     PORT: port,
@@ -47,5 +65,6 @@ export function validateEnvironment(env: Record<string, unknown>) {
     LIVEKIT_ROOM_NAME: room,
     LIVEKIT_TOKEN_TTL_SECONDS: ttl,
     POC_ENABLED: env.POC_ENABLED === 'true',
+    MEETING_MEDIA_POLICY: mediaPolicy,
   };
 }

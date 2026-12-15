@@ -1,44 +1,20 @@
 .uni-brand {
-  --uni-brand-accent: #2457a6;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 1.1;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-
-.uni-brand > .uni-brand-mark {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
+  position: relative;
+  display: inline-block;
   flex: none;
-  inline-size: 1.1em;
-  block-size: 1.1em;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  color: var(--uni-brand-accent);
+  inline-size: min(6em, 37vw);
+  aspect-ratio: 3.92;
+  overflow: hidden;
+  vertical-align: middle;
 }
 
-.uni-brand-mark::after {
-  content: "";
-  inline-size: 0.36em;
-  block-size: 0.36em;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.uni-brand > .uni-brand-name,
-.uni-brand-name > b {
-  font-weight: 600;
-}
-
-.uni-brand-name > b {
-  color: var(--uni-brand-accent);
-}
-
-.meeting-app[data-theme="dark"] .uni-brand {
-  --uni-brand-accent: #a9c7ff;
+.uni-brand > img {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: block;
+  inline-size: 116%;
+  max-inline-size: none;
+  block-size: auto;
+  filter: url("/images/brand/wordmark-filter.svg#remove-white");
+  transform: translate(-50%, -50%);
 }
