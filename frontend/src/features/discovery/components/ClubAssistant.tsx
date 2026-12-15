@@ -33,15 +33,7 @@ const examples = [
 ] as const;
 
 function Mark() {
-  return (
-    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden>
-      <path
-        fill="currentColor"
-        d="M14 2C15.7 12 18 14.3 28 16C18 17.7 15.7 20 14 30C12.3 20 10 17.7 0 16C10 14.3 12.3 12 14 2Z"
-      />
-      <path fill="#72d8ef" d="M26 0Q26 6 32 6Q26 6 26 12Q26 6 20 6Q26 6 26 0" />
-    </svg>
-  );
+  return <span className="uca-avatar" aria-hidden="true" />;
 }
 
 export function ClubAssistant() {
@@ -185,7 +177,6 @@ export function ClubAssistant() {
         <Mark />
         <div>
           <strong>uniCircle AI</strong>
-          <small>Trợ lý khám phá CLB</small>
         </div>
         {!!turns.length && (
           <button
@@ -215,9 +206,6 @@ export function ClubAssistant() {
         {!turns.length ? (
           <div className="uca-start">
             <h2>Bạn muốn khám phá gì?</h2>
-            <p>
-              Kể mình nghe sở thích của bạn hoặc hỏi về một CLB bạn đang để ý.
-            </p>
             {examples.map(([question, Icon]) => (
               <button key={question} onClick={() => send(question)}>
                 <Icon size={21} />

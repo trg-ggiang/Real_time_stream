@@ -120,9 +120,6 @@
     background: #121c2b;
     color-scheme: dark;
   }
-  .dc-app:has(.club-profile, .club-directory) .dc-brand .uni-brand-name b {
-    color: #94bcff;
-  }
   .dc-app:has(.club-profile, .club-directory) .dc-nav.is-open {
     background: #1b2a40;
   }
@@ -160,20 +157,10 @@
 }
 
 .club-heading {
-  display: flex;
-  align-items: center;
-  gap: 18px;
   margin-bottom: 24px;
 }
 .dc-app .club-heading h1 {
   margin: 0;
-}
-.club-emblem {
-  width: clamp(52px, 6vw, 80px);
-  aspect-ratio: 1;
-  object-fit: contain;
-  border-radius: 16px;
-  background: white;
 }
 .club-intro .dc-detail-cover {
   border-radius: 18px;
@@ -197,9 +184,6 @@
 @media (max-width: 767px) {
   .club-profile .club-about {
     display: block;
-  }
-  .club-heading {
-    gap: 12px;
   }
   .club-profile .club-news {
     padding-top: 24px;

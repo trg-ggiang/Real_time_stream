@@ -25,9 +25,25 @@
   background: #133974;
   transform: translateY(-2px);
 }
-.uca-launch svg {
-  width: 25px;
-  height: 25px;
+.uca-avatar {
+  position: relative;
+  display: block;
+  flex: none;
+  inline-size: 32px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 25%;
+  background: #fff;
+}
+.uca-avatar::before {
+  position: absolute;
+  inset: 8%;
+  content: "";
+  background: url("/images/brand/unicircle.png") 48% 46.25% / 476.28% auto no-repeat;
+  clip-path: polygon(55% 0, 100% 0, 100% 30%, 79% 42%, 79% 100%, 0 100%, 0 48%, 15% 26%, 55% 16%);
+}
+.uca-launch .uca-avatar {
+  inline-size: 25px;
 }
 .dc-app .uca {
   width: min(402px, calc(100vw - 32px));
@@ -74,9 +90,6 @@
   font-size: 12px;
   line-height: 1.5;
 }
-.uca-head small {
-  color: #c5d9f8;
-}
 .dc-app .uca-head button {
   width: 34px;
   height: 34px;
@@ -96,10 +109,6 @@
   font-size: 22px;
   margin: 6px 0 8px;
   color: #152c50;
-}
-.dc-app .uca-start p {
-  color: #51647f;
-  margin-bottom: 23px;
 }
 .dc-app .uca-start button {
   width: 100%;
@@ -143,10 +152,9 @@
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 9px;
 }
-.uca-answer > svg {
-  width: 22px;
-  height: 22px;
-  color: #2157ac;
+.uca-answer > .uca-avatar {
+  inline-size: 22px;
+  box-shadow: 0 0 0 1px #e1e8f2;
 }
 .uca-answer p {
   white-space: pre-wrap;
@@ -352,18 +360,12 @@
     padding-block: 8px;
     gap: 5px;
   }
-  .uca .uca-head small {
-    display: none;
-  }
   .uca .uca-log {
     padding: 12px;
   }
   .uca .uca-start h2 {
     margin-top: 0;
     font-size: 18px;
-  }
-  .uca .uca-start p {
-    margin-bottom: 12px;
   }
   .dc-app .uca-start button {
     padding: 9px;

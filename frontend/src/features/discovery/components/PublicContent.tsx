@@ -2,6 +2,7 @@ import { activityTitle } from "../../../shared/lib/content-format";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { clubLogo } from "./club-logo";
 import { safePublicUrl, publicDate, publicDateOnly } from "../../../shared/lib/content-format";
 import {
   itemPath,
@@ -106,13 +107,15 @@ export function QueryState({
 }
 export function ClubCard({ item, directory=false }: { item: PublicItem; directory?:boolean }) {
  const {search}=useLocation();
- if(directory){
  const words=(item.name || "").replace(/^CLB\s+/i,"").trim().split(/\s+/);
  const initials=words.slice(0,2).map(word=>word[0]).join("").toUpperCase();
+ const logo = clubLogo(item);
+ if(directory){
  return <article className="club-tile">
    <Link to={itemPath("clubs",item)+search} aria-label={item.name}>
-    <ContentImage className={item.cover_url?"club-picture":"club-picture club-symbol"} src={item.cover_url||item.logo_url} fallbackText={initials} />
+    <ContentImage className={item.cover_url?"club-picture":"club-picture club-symbol"} src={item.cover_url||logo} fallbackText={initials} />
     <div className="club-caption">
+      <ContentImage src={logo} className="club-tile-logo" fallbackText={initials} />
       <h2>{item.name}</h2>
       <ArrowUpRight size={22} aria-hidden="true"/>
 
@@ -130,12 +133,12 @@ export function ClubCard({ item, directory=false }: { item: PublicItem; director
         aria-hidden="true"
       >
         <ContentImage
-          src={item.cover_url || item.logo_url}
-          className={!item.cover_url && item.logo_url ? "dc-club-photo-logo" : undefined}
+          src={item.cover_url || logo}
+          className={!item.cover_url && logo ? "dc-club-photo-logo" : undefined}
         />
       </Link>
       <div className="dc-club-identity">
-        <ContentImage src={item.logo_url || item.cover_url} className="dc-logo" />
+        <ContentImage src={logo} className="dc-logo" fallbackText={initials} />
         <h3>
           <Link to={itemPath("clubs", item)}>{item.name}</Link>
         </h3>

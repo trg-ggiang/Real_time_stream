@@ -96,9 +96,20 @@
 }
 .club-caption {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   gap: 10px;
   padding: 20px;
+}
+.club-caption .club-tile-logo {
+  inline-size: 42px;
+  block-size: 42px;
+  object-fit: contain;
+  border-radius: 9px;
+  background: var(--dc-ground);
+}
+.club-caption .club-tile-logo.dc-image-fallback span {
+  font-size: 13px;
 }
 .dc-app .club-caption h2 {
   font-size: 20px;
