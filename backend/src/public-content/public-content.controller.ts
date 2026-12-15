@@ -1,9 +1,11 @@
+import { AskClubDto, ClubAssistantService } from "./club-assistant.service";
 import {
   Body,
   Controller,
   ForbiddenException,
   Get,
   Header,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -20,11 +22,13 @@ import {
   IsUUID,
   Max,
   MaxLength,
+  MinLength,
   Min,
 } from "class-validator";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { AdminService } from "../admin/admin.service";
 import { AdminDecisionDto } from "../admin/admin.dto";
+import { ClubSearchService } from "./club-search.service";
 import { PublicContentService } from "./public-content.service";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
@@ -60,6 +64,11 @@ export class AdminClubsQuery extends PublicPageQuery {
   @IsOptional() @IsString() @MaxLength(100) search = "";
 }
 
+class ClubSearchDto {
+  @IsString() @MinLength(2) @MaxLength(300) query!: string;
+  @IsOptional() @IsUUID() category?: string;
+}
+
 @Controller("public")
 @UseGuards(ThrottlerGuard)
 @Throttle({ default: { limit: 120, ttl: 60_000 } })
@@ -67,9 +76,26 @@ export class PublicContentController {
   constructor(
     private readonly content: PublicContentService,
     private readonly admin: AdminService,
+    private readonly clubSearch: ClubSearchService,
+    private readonly assistant: ClubAssistantService,
   ) {}
   @Get("clubs") clubs(@Query() query: DiscoveryQuery) {
     return this.content.list("clubs", query.page, query.limit, query);
+  }
+  @Post("assistant")
+  @HttpCode(200)
+  @Header("Cache-Control", "no-store")
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  askAssistant(@Body() dto: AskClubDto) {
+    return this.assistant.ask(dto);
+  }
+
+  @Post("clubs/search")
+  @HttpCode(200)
+  @Header("Cache-Control", "no-store")
+  @Throttle({ default: { limit: 45, ttl: 60_000 } })
+  searchClubs(@Body() dto: ClubSearchDto) {
+    return this.clubSearch.search(dto.query, dto.category);
   }
   @Get("club-categories") clubCategories() {
     return this.content.clubCategories();

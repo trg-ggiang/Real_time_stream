@@ -196,3 +196,22 @@
   }
   .dc-app .club-directory .period-toolbar .club-topics button { padding-inline: 10px; }
 }
+
+.club-ai-search { min-width: 0; width: 100%; color: var(--dc-ink); }
+.club-ai-input { position: relative; display: flex; align-items: center; gap: 10px; background: white; padding: 7px 8px 7px 16px; border: 1px solid var(--dc-line); border-radius: 16px; color: #2457a6; }
+.club-ai-input:focus-within { border-color: #3568be; box-shadow: 0 0 0 3px #3568be19; }
+.dc-app .club-ai-input input { min-width: 0; flex: 1; width: 0; padding: 0; border: none; outline: none; background: transparent; color: #132c50; font: inherit; box-shadow: none; }
+.club-ai-clear { cursor: pointer; display: grid; place-items: center; color: #536680; background: transparent; border: 0; padding: 6px; }
+.club-ai-popup { position: absolute; inset: calc(100% + 8px) -1px auto; z-index: 20; padding: 8px; background: white; border: 1px solid #dae3f1; border-radius: 16px; box-shadow: 0 15px 42px #15345d24; max-height: min(390px, 48dvh); overflow-y: auto; overscroll-behavior: contain; }
+.club-ai-popup [role=status] { padding: 8px 12px; font-size: 13px; color: #50637e; font-weight: 600; }
+.club-ai-popup [role=option] { display: grid; align-items: center; grid-template-columns: 48px minmax(0,1fr) 20px; gap: 14px; border-radius: 10px; padding: 12px; cursor: pointer; }
+.club-ai-popup [role=option]:is(:hover,[aria-selected=true]) { background: #edf4ff; }
+.club-ai-popup .club-ai-avatar { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; border: 1px solid #dae3f1; font-size: 14px; }
+.club-ai-popup strong { display: block; font-size: 16px; color: #10284a; overflow-wrap: anywhere; }
+.club-ai-popup [role=option] span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #50637e; font-size: 14px; line-height: 1.5; margin-top: 3px; }
+@media (max-width: 560px) {
+  .club-ai-input { gap: 4px; padding-left: 10px; }
+  .club-ai-input > svg { display: none; }
+  .dc-app .club-ai-input .dc-button { padding: 8px 10px; min-width: auto; font-size: 14px; }
+  .club-ai-popup [role=option] { gap: 8px; padding: 10px 6px; }
+}

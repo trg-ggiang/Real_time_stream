@@ -1,4 +1,5 @@
 import "./club-directory.css";
+import { ClubSearch } from "../components/ClubSearch";
 import { PaginationButton } from "../../../shared/components/PaginationButton";
 import { Link, useSearchParams } from "react-router-dom";
 import { DirectorySearch, PeriodToolbar } from "../components/PeriodToolbar";
@@ -45,8 +46,11 @@ export function CollectionPage({ kind }: { kind: Collection }) {
       /> : (
       <div className="dc-list-toolbar">
         <h1>{kind === "clubs" ? "Câu lạc bộ" : "Bài viết"}</h1>
-        <DirectorySearch value={q} label={kind === "clubs" ? "Tìm theo tên CLB" : "Tìm theo tiêu đề"}
-          onSearch={value => update({ q: value, page: "" })} />
+        {kind === "clubs"
+          ? <ClubSearch key={JSON.stringify([q, category])} value={q} category={category}
+              onSearch={value => update({ q: value, page: "" })} />
+          : <DirectorySearch value={q} label="Tìm theo tiêu đề"
+              onSearch={value => update({ q: value, page: "" })} />}
         {kind === "clubs" && (
           <ClubCategoryFilter
             value={category}

@@ -1,3 +1,5 @@
+import { ClubAssistantService } from "./club-assistant.service";
+import { ClubSearchService } from "./club-search.service";
 import { AdminModule } from "../admin/admin.module";
 import { Module } from "@nestjs/common";
 import { PublicContentController } from "./public-content.controller";
@@ -9,6 +11,6 @@ import { UsersModule } from "../users/users.module";
 @Module({
   imports: [UsersModule, AdminModule],
   controllers: [PublicContentController, ClubActivitiesController],
-  providers: [PublicContentService, ClubActivitiesService],
+  providers: [ClubAssistantService, PublicContentService, ClubActivitiesService, ClubSearchService],
 })
 export class PublicContentModule {}
